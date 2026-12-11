@@ -49,17 +49,18 @@
 
 html,
 body {
-  min-height: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 body {
   font-family: "Mali", "Prompt", "Thonburi", "Sukhumvit Set", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--bg-page);
   color: var(--text-main);
-  overflow-x: hidden;
   display: flex;
   justify-content: center;
-  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
@@ -113,48 +114,51 @@ body {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 900px;
+  max-width: 960px;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  overflow: hidden;
 }
 
 /* Header */
 .top-bar {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
   background: linear-gradient(135deg, #f472b6, #c084fc);
   display: grid;
   place-items: center;
-  font-size: 1.7rem;
-  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.28);
+  font-size: 1.5rem;
+  box-shadow: 0 6px 16px rgba(236, 72, 153, 0.25);
   border: 2px solid rgba(255, 255, 255, 0.85);
 }
 
 .brand-title {
-  font-size: 1.5rem;
+  font-size: 1.32rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--text-main);
 }
 
 .brand-subtitle {
-  font-size: 0.92rem;
+  font-size: 0.85rem;
   color: var(--accent-pink);
   font-weight: 600;
 }
@@ -218,18 +222,19 @@ body {
 
 /* HUD */
 .hud {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .stat-card {
   background: var(--surface-glass);
   border: 1.5px solid var(--border-rose);
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
+  border-radius: 15px;
+  padding: 7px 8px;
   backdrop-filter: blur(10px);
-  box-shadow: 0 6px 16px rgba(236, 72, 153, 0.07);
+  box-shadow: 0 5px 14px rgba(236, 72, 153, 0.07);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -239,15 +244,15 @@ body {
 }
 
 .stat-label {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
   font-weight: 600;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
 .stat-value {
   font-family: "Prompt", "Mali", sans-serif;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--text-main);
   font-variant-numeric: tabular-nums;
@@ -265,8 +270,9 @@ body {
 
 /* Progress bar */
 .progress-track {
+  flex: 0 0 auto;
   width: 100%;
-  height: 10px;
+  height: 8px;
   border-radius: 999px;
   background: rgba(244, 114, 182, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.7);
@@ -281,25 +287,27 @@ body {
   transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Game Board */
+/* Game Board — fills remaining screen height with zero scrolling */
 .board-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
   background: rgba(255, 255, 255, 0.68);
   border: 2px solid rgba(255, 255, 255, 0.92);
   border-radius: var(--radius-lg);
-  padding: 22px;
+  padding: 16px;
   box-shadow: var(--shadow-soft), inset 0 0 0 1px rgba(244, 114, 182, 0.22);
   backdrop-filter: blur(14px);
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 360px;
+  overflow: hidden;
 }
 
 .game-board {
-  width: 100%;
   display: grid;
   gap: var(--card-gap);
   justify-content: center;
+  align-content: center;
   margin: 0 auto;
 }
 
@@ -307,7 +315,7 @@ body {
 .card {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1.08;
+  height: 100%;
   -webkit-perspective: 950px;
   perspective: 950px;
   background: transparent;
@@ -329,7 +337,7 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 20px;
+  border-radius: var(--card-radius, 18px);
   -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
@@ -337,7 +345,7 @@ body {
 
 @media (hover: hover) {
   .card:not(.flipped):not(.matched):hover .card-inner {
-    transform: translateY(-5px) scale(1.03);
+    transform: translateY(-4px) scale(1.02);
   }
 }
 
@@ -353,7 +361,7 @@ body {
 .card-face {
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  border-radius: var(--card-radius, 18px);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   display: flex;
@@ -374,8 +382,8 @@ body {
 .card-back::before {
   content: "";
   position: absolute;
-  inset: 7px;
-  border-radius: 14px;
+  inset: 6px;
+  border-radius: calc(var(--card-radius, 18px) - 5px);
   border: 2px dotted rgba(255, 255, 255, 0.65);
   background-image: radial-gradient(rgba(255, 255, 255, 0.28) 2px, transparent 2px);
   background-size: 13px 13px;
@@ -384,7 +392,8 @@ body {
 .card-back-mark {
   position: relative;
   z-index: 1;
-  font-size: clamp(1.35rem, 3vw, 2.1rem);
+  font-size: var(--back-icon-size, 1.8rem);
+  line-height: 1;
   filter: drop-shadow(0 2px 6px rgba(157, 23, 77, 0.28));
 }
 
@@ -466,12 +475,16 @@ body {
 
 /* Footer */
 .footer-note {
+  flex: 0 0 auto;
   text-align: center;
-  font-size: 0.98rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-muted);
-  min-height: 28px;
-  padding: 4px 12px;
+  min-height: 24px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .footer-note.success {
@@ -758,34 +771,99 @@ body {
 /* Responsive adjustments */
 @media (max-width: 680px) {
   body {
-    padding: 14px 10px 24px;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .app-shell {
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 1.3rem;
+    border-radius: 12px;
+  }
+
+  .brand-title {
+    font-size: 1.12rem;
+  }
+
+  .brand-subtitle {
+    font-size: 0.78rem;
+  }
+
+  .icon-btn {
+    padding: 7px 11px;
+    font-size: 0.8rem;
   }
 
   .hud {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .stat-card {
+    padding: 5px 3px;
+    border-radius: 12px;
+  }
+
+  .stat-label {
+    font-size: 0.62rem;
+  }
+
+  .stat-value {
+    font-size: 0.88rem;
   }
 
   .board-wrapper {
-    padding: 14px;
-    min-height: 280px;
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  .footer-note {
+    font-size: 0.82rem;
   }
 
   .levels-grid {
     grid-template-columns: 1fr;
   }
 
-  .card-inner,
-  .card-face {
-    border-radius: 15px;
-  }
-
   .card-back::before {
-    inset: 5px;
-    border-radius: 10px;
+    inset: 4px;
   }
 
   .modal-actions {
     flex-direction: column;
+  }
+}
+
+@media (max-height: 680px) {
+  .app-shell {
+    gap: 6px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.2rem;
+  }
+
+  .brand-title {
+    font-size: 1.1rem;
+  }
+
+  .stat-card {
+    padding: 4px 6px;
+  }
+
+  .board-wrapper {
+    padding: 10px;
+  }
+
+  .footer-note {
+    font-size: 0.82rem;
+    min-height: 20px;
   }
 }
 
@@ -1179,6 +1257,7 @@ body {
 
   // DOM Elements
   const elBoard = document.getElementById("game-board");
+  const elBoardWrapper = elBoard.parentElement;
   const elLevelSubtitle = document.getElementById("level-subtitle");
   const elStatLevel = document.getElementById("stat-level");
   const elStatPairs = document.getElementById("stat-pairs");
@@ -1367,13 +1446,70 @@ body {
     }
   }
 
+  function getExactGridCandidates(totalCards) {
+    const balanced = [];
+    const fallback = [];
+    for (let cols = 2; cols <= totalCards; cols++) {
+      if (totalCards % cols === 0) {
+        const rows = totalCards / cols;
+        if (rows >= 2) {
+          const ratio = Math.max(cols, rows) / Math.min(cols, rows);
+          fallback.push({ cols, rows });
+          if (ratio <= 2.55) {
+            balanced.push({ cols, rows });
+          }
+        }
+      }
+    }
+    if (balanced.length > 0) return balanced;
+    if (fallback.length > 0) return fallback;
+    return [{ cols: totalCards, rows: 1 }];
+  }
+
   function applyBoardGridLayout(level) {
-    const isSmallScreen = window.innerWidth <= 560;
-    const cols = isSmallScreen ? level.mobileCols : level.cols;
-    elBoard.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-    elBoard.style.maxWidth = `${level.maxWidth}px`;
-    elBoard.style.setProperty("--emoji-size", isSmallScreen ? "2rem" : level.emojiSize);
-    elBoard.style.setProperty("--label-size", isSmallScreen ? "0.68rem" : level.labelSize);
+    const totalCards = level.items.length * 2;
+    const candidates = getExactGridCandidates(totalCards);
+
+    const wrapperStyle = window.getComputedStyle(elBoardWrapper);
+    const padX = (parseFloat(wrapperStyle.paddingLeft) || 0) + (parseFloat(wrapperStyle.paddingRight) || 0);
+    const padY = (parseFloat(wrapperStyle.paddingTop) || 0) + (parseFloat(wrapperStyle.paddingBottom) || 0);
+    const availW = Math.max(180, elBoardWrapper.clientWidth - padX - 2);
+    const availH = Math.max(180, elBoardWrapper.clientHeight - padY - 2);
+
+    const gap = availW < 440 || availH < 440 ? 8 : 12;
+    const cardAspect = 0.92; // width / height
+    const maxCardWCap = 175;
+    const maxCardHCap = Math.round(maxCardWCap / cardAspect);
+
+    let best = null;
+    for (const cand of candidates) {
+      const maxWByWidth = (availW - (cand.cols - 1) * gap) / cand.cols;
+      const maxHByHeight = (availH - (cand.rows - 1) * gap) / cand.rows;
+      const cardW = Math.max(36, Math.floor(Math.min(maxWByWidth, maxHByHeight * cardAspect, maxCardWCap)));
+      const cardH = Math.max(40, Math.floor(Math.min(cardW / cardAspect, maxHByHeight, maxCardHCap)));
+      const area = cardW * cardH;
+      // Small tie-breaker favors landscape-oriented rows when sizes are virtually equal
+      const score = area + (cand.cols >= cand.rows ? 10 : 0);
+
+      if (!best || score > best.score) {
+        best = { cols: cand.cols, rows: cand.rows, cardW, cardH, score };
+      }
+    }
+
+    elBoard.style.gap = `${gap}px`;
+    elBoard.style.gridTemplateColumns = `repeat(${best.cols}, ${best.cardW}px)`;
+    elBoard.style.gridTemplateRows = `repeat(${best.rows}, ${best.cardH}px)`;
+    elBoard.style.maxWidth = "none";
+
+    const emojiPx = Math.round(Math.max(20, Math.min(best.cardH * 0.44, 68)));
+    const labelPx = Math.round(Math.max(10, Math.min(best.cardH * 0.12, 16)));
+    const backPx = Math.round(Math.max(20, Math.min(best.cardH * 0.36, 54)));
+    const radiusPx = Math.round(Math.max(10, Math.min(best.cardW * 0.15, 22)));
+
+    elBoard.style.setProperty("--emoji-size", `${emojiPx}px`);
+    elBoard.style.setProperty("--label-size", `${labelPx}px`);
+    elBoard.style.setProperty("--back-icon-size", `${backPx}px`);
+    elBoard.style.setProperty("--card-radius", `${radiusPx}px`);
   }
 
   // --- Timer ---
@@ -1445,6 +1581,9 @@ body {
 
     elBoard.innerHTML = "";
     applyBoardGridLayout(level);
+    window.requestAnimationFrame(() => {
+      applyBoardGridLayout(LEVELS[currentLevelIndex]);
+    });
 
     deckData.forEach((cardData, cardIdx) => {
       const btn = document.createElement("button");
@@ -1809,10 +1948,22 @@ body {
     }
   });
 
-  window.addEventListener("resize", () => {
+  const refitBoard = () => {
     applyBoardGridLayout(LEVELS[currentLevelIndex]);
     resizeConfettiCanvas();
+  };
+
+  window.addEventListener("resize", refitBoard);
+  window.addEventListener("orientationchange", () => {
+    window.setTimeout(refitBoard, 120);
   });
+
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => {
+      applyBoardGridLayout(LEVELS[currentLevelIndex]);
+    });
+    ro.observe(elBoardWrapper);
+  }
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {

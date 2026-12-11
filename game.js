@@ -251,6 +251,7 @@
 
   // DOM Elements
   const elBoard = document.getElementById("game-board");
+  const elBoardWrapper = elBoard.parentElement;
   const elLevelSubtitle = document.getElementById("level-subtitle");
   const elStatLevel = document.getElementById("stat-level");
   const elStatPairs = document.getElementById("stat-pairs");
@@ -439,13 +440,70 @@
     }
   }
 
+  function getExactGridCandidates(totalCards) {
+    const balanced = [];
+    const fallback = [];
+    for (let cols = 2; cols <= totalCards; cols++) {
+      if (totalCards % cols === 0) {
+        const rows = totalCards / cols;
+        if (rows >= 2) {
+          const ratio = Math.max(cols, rows) / Math.min(cols, rows);
+          fallback.push({ cols, rows });
+          if (ratio <= 2.55) {
+            balanced.push({ cols, rows });
+          }
+        }
+      }
+    }
+    if (balanced.length > 0) return balanced;
+    if (fallback.length > 0) return fallback;
+    return [{ cols: totalCards, rows: 1 }];
+  }
+
   function applyBoardGridLayout(level) {
-    const isSmallScreen = window.innerWidth <= 560;
-    const cols = isSmallScreen ? level.mobileCols : level.cols;
-    elBoard.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-    elBoard.style.maxWidth = `${level.maxWidth}px`;
-    elBoard.style.setProperty("--emoji-size", isSmallScreen ? "2rem" : level.emojiSize);
-    elBoard.style.setProperty("--label-size", isSmallScreen ? "0.68rem" : level.labelSize);
+    const totalCards = level.items.length * 2;
+    const candidates = getExactGridCandidates(totalCards);
+
+    const wrapperStyle = window.getComputedStyle(elBoardWrapper);
+    const padX = (parseFloat(wrapperStyle.paddingLeft) || 0) + (parseFloat(wrapperStyle.paddingRight) || 0);
+    const padY = (parseFloat(wrapperStyle.paddingTop) || 0) + (parseFloat(wrapperStyle.paddingBottom) || 0);
+    const availW = Math.max(180, elBoardWrapper.clientWidth - padX - 2);
+    const availH = Math.max(180, elBoardWrapper.clientHeight - padY - 2);
+
+    const gap = availW < 440 || availH < 440 ? 8 : 12;
+    const cardAspect = 0.92; // width / height
+    const maxCardWCap = 175;
+    const maxCardHCap = Math.round(maxCardWCap / cardAspect);
+
+    let best = null;
+    for (const cand of candidates) {
+      const maxWByWidth = (availW - (cand.cols - 1) * gap) / cand.cols;
+      const maxHByHeight = (availH - (cand.rows - 1) * gap) / cand.rows;
+      const cardW = Math.max(36, Math.floor(Math.min(maxWByWidth, maxHByHeight * cardAspect, maxCardWCap)));
+      const cardH = Math.max(40, Math.floor(Math.min(cardW / cardAspect, maxHByHeight, maxCardHCap)));
+      const area = cardW * cardH;
+      // Small tie-breaker favors landscape-oriented rows when sizes are virtually equal
+      const score = area + (cand.cols >= cand.rows ? 10 : 0);
+
+      if (!best || score > best.score) {
+        best = { cols: cand.cols, rows: cand.rows, cardW, cardH, score };
+      }
+    }
+
+    elBoard.style.gap = `${gap}px`;
+    elBoard.style.gridTemplateColumns = `repeat(${best.cols}, ${best.cardW}px)`;
+    elBoard.style.gridTemplateRows = `repeat(${best.rows}, ${best.cardH}px)`;
+    elBoard.style.maxWidth = "none";
+
+    const emojiPx = Math.round(Math.max(20, Math.min(best.cardH * 0.44, 68)));
+    const labelPx = Math.round(Math.max(10, Math.min(best.cardH * 0.12, 16)));
+    const backPx = Math.round(Math.max(20, Math.min(best.cardH * 0.36, 54)));
+    const radiusPx = Math.round(Math.max(10, Math.min(best.cardW * 0.15, 22)));
+
+    elBoard.style.setProperty("--emoji-size", `${emojiPx}px`);
+    elBoard.style.setProperty("--label-size", `${labelPx}px`);
+    elBoard.style.setProperty("--back-icon-size", `${backPx}px`);
+    elBoard.style.setProperty("--card-radius", `${radiusPx}px`);
   }
 
   // --- Timer ---
@@ -517,6 +575,9 @@
 
     elBoard.innerHTML = "";
     applyBoardGridLayout(level);
+    window.requestAnimationFrame(() => {
+      applyBoardGridLayout(LEVELS[currentLevelIndex]);
+    });
 
     deckData.forEach((cardData, cardIdx) => {
       const btn = document.createElement("button");
@@ -881,10 +942,22 @@
     }
   });
 
-  window.addEventListener("resize", () => {
+  const refitBoard = () => {
     applyBoardGridLayout(LEVELS[currentLevelIndex]);
     resizeConfettiCanvas();
+  };
+
+  window.addEventListener("resize", refitBoard);
+  window.addEventListener("orientationchange", () => {
+    window.setTimeout(refitBoard, 120);
   });
+
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => {
+      applyBoardGridLayout(LEVELS[currentLevelIndex]);
+    });
+    ro.observe(elBoardWrapper);
+  }
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
