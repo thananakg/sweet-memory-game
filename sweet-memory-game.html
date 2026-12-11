@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="เกมจับคู่แสนหวาน" />
+  <title>เกมจับคู่ความจำ แสนหวาน — Sweet Memory Match</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+:root {
+  --bg-page: linear-gradient(145deg, #fff5f8 0%, #fce7f3 42%, #f5f3ff 78%, #fff1f5 100%);
+  --surface-glass: rgba(255, 255, 255, 0.84);
+  --surface-strong: #ffffff;
+  --card-back-grad: linear-gradient(145deg, #f9a8d4 0%, #f472b6 48%, #c084fc 100%);
+  --card-front-grad: linear-gradient(165deg, #ffffff 0%, #fff7fb 100%);
+  --card-matched-grad: linear-gradient(165deg, #fffbeb 0%, #fce7f3 100%);
+  --border-rose: rgba(244, 114, 182, 0.28);
+  --border-rose-strong: rgba(236, 72, 153, 0.5);
+  --text-main: #5b2147;
+  --text-muted: #9d6386;
+  --accent-pink: #ec4899;
+  --accent-lavender: #a855f7;
+  --accent-gold: #f59e0b;
+  --accent-mint: #10b981;
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --shadow-soft: 0 14px 36px rgba(219, 39, 119, 0.12);
+  --shadow-card: 0 8px 20px rgba(190, 24, 93, 0.14);
+  --card-gap: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: "Mali", "Prompt", "Thonburi", "Sukhumvit Set", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg-page);
+  color: var(--text-main);
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Soft pastel bokeh orbs */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(75px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-orb-1 {
+  width: 340px;
+  height: 340px;
+  background: #fbcfe8;
+  top: -90px;
+  left: -80px;
+}
+
+.bg-orb-2 {
+  width: 320px;
+  height: 320px;
+  background: #e9d5ff;
+  bottom: -90px;
+  right: -70px;
+}
+
+.bg-orb-3 {
+  width: 240px;
+  height: 240px;
+  background: #fde68a;
+  top: 40%;
+  right: 10%;
+  opacity: 0.35;
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 120;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f472b6, #c084fc);
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.28);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.brand-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-main);
+}
+
+.brand-subtitle {
+  font-size: 0.92rem;
+  color: var(--accent-pink);
+  font-weight: 600;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-rose);
+  background: var(--surface-glass);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.08);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: var(--border-rose-strong);
+  box-shadow: 0 6px 16px rgba(236, 72, 153, 0.16);
+  transform: translateY(-2px);
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-peek {
+  background: linear-gradient(135deg, #fff7ed, #fce7f3);
+  border-color: rgba(245, 158, 11, 0.42);
+  color: #9a3412;
+}
+
+.btn-peek:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ffedd5, #fbcfe8);
+  border-color: #f59e0b;
+}
+
+.icon-btn.icon-only {
+  padding: 9px 13px;
+  font-size: 1.05rem;
+}
+
+/* HUD */
+.hud {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat-card {
+  background: var(--surface-glass);
+  border: 1.5px solid var(--border-rose);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 16px rgba(236, 72, 153, 0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.stat-label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.stat-value {
+  font-family: "Prompt", "Mali", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-combo.hot {
+  border-color: #f59e0b;
+  background: linear-gradient(145deg, #fffbeb, #fef3c7);
+  transform: scale(1.04);
+}
+
+.stat-combo.hot .stat-value {
+  color: #d97706;
+}
+
+/* Progress bar */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(244, 114, 182, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f9a8d4, #ec4899, #c084fc, #fbbf24);
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Game Board */
+.board-wrapper {
+  background: rgba(255, 255, 255, 0.68);
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-soft), inset 0 0 0 1px rgba(244, 114, 182, 0.22);
+  backdrop-filter: blur(14px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 360px;
+}
+
+.game-board {
+  width: 100%;
+  display: grid;
+  gap: var(--card-gap);
+  justify-content: center;
+  margin: 0 auto;
+}
+
+/* Card & 3D Flip */
+.card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.08;
+  -webkit-perspective: 950px;
+  perspective: 950px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.card:focus-visible .card-inner {
+  box-shadow: 0 0 0 3px var(--accent-pink);
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .card:not(.flipped):not(.matched):hover .card-inner {
+    transform: translateY(-5px) scale(1.03);
+  }
+}
+
+.card.flipped .card-inner,
+.card.matched .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card.matched {
+  cursor: default;
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Card Back — feminine lace & polka-dot style */
+.card-back {
+  transform: rotateY(0deg);
+  background: var(--card-back-grad);
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-card), inset 0 2px 6px rgba(255, 255, 255, 0.45);
+}
+
+.card-back::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 14px;
+  border: 2px dotted rgba(255, 255, 255, 0.65);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.28) 2px, transparent 2px);
+  background-size: 13px 13px;
+}
+
+.card-back-mark {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(1.35rem, 3vw, 2.1rem);
+  filter: drop-shadow(0 2px 6px rgba(157, 23, 77, 0.28));
+}
+
+/* Card Front */
+.card-front {
+  transform: rotateY(180deg);
+  background: var(--card-front-grad);
+  border: 2.5px solid #fbcfe8;
+  box-shadow: 0 10px 22px rgba(219, 39, 119, 0.12);
+  padding: 8px 6px;
+  gap: 5px;
+}
+
+.card-emoji {
+  font-size: var(--emoji-size, 2.8rem);
+  line-height: 1.05;
+  filter: drop-shadow(0 3px 5px rgba(190, 24, 93, 0.12));
+  transition: transform 0.25s ease;
+}
+
+.card-label {
+  font-size: var(--label-size, 0.82rem);
+  font-weight: 700;
+  color: #701a4a;
+  text-align: center;
+  line-height: 1.15;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Match & Mismatch Feedback */
+.card.matched .card-front {
+  background: var(--card-matched-grad);
+  border-color: #f472b6;
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.22), 0 10px 22px rgba(236, 72, 153, 0.18);
+}
+
+.card.matched .card-front::after {
+  content: "✨";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 0.82rem;
+  opacity: 0.85;
+}
+
+.card.matched .card-emoji {
+  animation: pop-match 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card.matched .card-label {
+  color: #be185d;
+}
+
+.card.mismatch .card-front {
+  border-color: #fda4af;
+  background: linear-gradient(160deg, #fff1f2, #ffe4e6);
+}
+
+.card.mismatch .card-inner {
+  animation: gentle-wiggle 0.45s ease;
+}
+
+@keyframes pop-match {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.26) rotate(-6deg); }
+  75% { transform: scale(0.96) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes gentle-wiggle {
+  0%, 100% { transform: rotateY(180deg) translateX(0); }
+  25% { transform: rotateY(180deg) translateX(-6px); }
+  50% { transform: rotateY(180deg) translateX(6px); }
+  75% { transform: rotateY(180deg) translateX(-4px); }
+}
+
+/* Footer */
+.footer-note {
+  text-align: center;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-height: 28px;
+  padding: 4px 12px;
+}
+
+.footer-note.success {
+  color: #db2777;
+}
+
+.footer-note.mismatch {
+  color: #9333ea;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(91, 33, 71, 0.38);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 100;
+  opacity: 1;
+  transition: opacity 0.24s ease;
+}
+
+.modal-backdrop.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(165deg, #ffffff 0%, #fff5fa 100%);
+  border: 2px solid #fbcfe8;
+  border-radius: 28px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 28px 65px rgba(157, 23, 77, 0.22);
+  transform: scale(1);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-backdrop.hidden .modal-card {
+  transform: scale(0.94);
+}
+
+.modal-levels {
+  max-width: 680px;
+  text-align: left;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-rose);
+  background: #fff5f8;
+  color: var(--text-main);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.close-btn:hover {
+  background: #fce7f3;
+}
+
+.win-badge {
+  font-size: 3.3rem;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.modal-title {
+  font-size: 1.48rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.modal-subtitle {
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
+
+.stars-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: 2.5rem;
+}
+
+.stars-row .star {
+  color: #f3e8ff;
+  -webkit-text-stroke: 1.5px #e9d5ff;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.stars-row .star.earned {
+  color: #fbbf24;
+  -webkit-text-stroke: 1px #f59e0b;
+  text-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+  transform: scale(1.12);
+}
+
+.win-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.win-stat {
+  background: #fff5f8;
+  border: 1.5px solid #fbcfe8;
+  border-radius: 16px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.win-stat span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.win-stat strong {
+  font-family: "Prompt", "Mali", sans-serif;
+  font-size: 1.12rem;
+  color: var(--text-main);
+}
+
+.best-note {
+  color: #db2777;
+  font-size: 0.94rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.best-note.hidden {
+  display: none;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn {
+  flex: 1;
+  padding: 13px 16px;
+  border-radius: 999px;
+  border: none;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.03);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #f472b6, #c084fc);
+  color: #ffffff;
+  box-shadow: 0 10px 22px rgba(236, 72, 153, 0.3);
+}
+
+.btn-secondary {
+  background: #fdf2f8;
+  color: var(--text-main);
+  border: 1.5px solid #fbcfe8;
+}
+
+/* Levels Grid */
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding: 2px 4px 2px 2px;
+}
+
+.level-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1.5px solid #fbcfe8;
+  background: #fff9fc;
+  color: var(--text-main);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.level-tile:hover {
+  transform: translateY(-2px);
+  border-color: #f472b6;
+  background: #ffffff;
+  box-shadow: 0 8px 18px rgba(236, 72, 153, 0.12);
+}
+
+.level-tile.current {
+  border-color: #ec4899;
+  background: linear-gradient(145deg, #fdf2f8, #faf5ff);
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.22);
+}
+
+.level-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.level-tile-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.level-tile-stars {
+  font-size: 1rem;
+  letter-spacing: 1px;
+  color: #f59e0b;
+  white-space: nowrap;
+}
+
+.level-tile-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.levels-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1.5px solid #fce7f3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.total-stars {
+  font-weight: 700;
+  color: #d97706;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: #db2777;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.btn-link:hover {
+  color: #be185d;
+}
+
+/* Responsive adjustments */
+@media (max-width: 680px) {
+  body {
+    padding: 14px 10px 24px;
+  }
+
+  .hud {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .board-wrapper {
+    padding: 14px;
+    min-height: 280px;
+  }
+
+  .levels-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-inner,
+  .card-face {
+    border-radius: 15px;
+  }
+
+  .card-back::before {
+    inset: 5px;
+    border-radius: 10px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🎀</span>
+        <div>
+          <h1 class="brand-title">เกมจับคู่แสนหวาน</h1>
+          <p class="brand-subtitle" id="level-subtitle">ด่าน 1 • สวนดอกไม้จิ๋ว</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-peek" class="icon-btn btn-peek" type="button" title="แอบดูไพ่ทั้งหมดชั่วครู่">
+          <span aria-hidden="true">✨</span>
+          <span>แอบดู (<span id="peek-count">2</span>)</span>
+        </button>
+        <button id="btn-levels" class="icon-btn" type="button" title="เลือกด่าน">
+          <span aria-hidden="true">🌸</span>
+          <span>เลือกด่าน</span>
+        </button>
+        <button id="btn-restart" class="icon-btn" type="button" title="เริ่มด่านนี้ใหม่">
+          <span aria-hidden="true">🔄</span>
+          <span>เริ่มใหม่</span>
+        </button>
+        <button id="btn-sound" class="icon-btn icon-only" type="button" aria-label="เปิดหรือปิดเสียง" title="เสียง: เปิด">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD Stats -->
+    <section class="hud" aria-label="สถานะการเล่น">
+      <div class="stat-card">
+        <span class="stat-label">ด่าน</span>
+        <strong class="stat-value" id="stat-level">1 / 12</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">จับคู่แล้ว</span>
+        <strong class="stat-value" id="stat-pairs">0 / 2</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">จำนวนเปิด</span>
+        <strong class="stat-value" id="stat-moves">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">เวลา</span>
+        <strong class="stat-value" id="stat-time">00:00</strong>
+      </div>
+      <div class="stat-card stat-combo" id="combo-card">
+        <span class="stat-label">ต่อเนื่อง</span>
+        <strong class="stat-value" id="stat-combo">x0</strong>
+      </div>
+    </section>
+
+    <!-- Progress Bar -->
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Game Board -->
+    <main class="board-wrapper">
+      <div id="game-board" class="game-board" role="grid" aria-label="กระดานเกมจับคู่"></div>
+    </main>
+
+    <!-- Footer Hint -->
+    <footer class="footer-note">
+      <span id="status-message">แตะการ์ดทีละใบ แล้วจับคู่ภาพที่เหมือนกันให้ครบนะจ๊ะ 💕</span>
+    </footer>
+  </div>
+
+  <!-- Level Complete Modal -->
+  <div id="win-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card">
+      <div class="win-badge" id="win-badge">👑</div>
+      <h2 id="win-title" class="modal-title">เก่งมากเลย! ผ่านด่านแล้ว</h2>
+      <p id="win-subtitle" class="modal-subtitle">ความจำยอดเยี่ยมสุดๆ ไปเลยจ้า</p>
+
+      <div class="stars-row" id="win-stars" aria-label="คะแนนดาว">
+        <span class="star">★</span>
+        <span class="star">★</span>
+        <span class="star">★</span>
+      </div>
+
+      <div class="win-stats">
+        <div class="win-stat">
+          <span>เปิดทั้งหมด</span>
+          <strong id="win-moves">0</strong>
+        </div>
+        <div class="win-stat">
+          <span>เวลาที่ใช้</span>
+          <strong id="win-time">00:00</strong>
+        </div>
+        <div class="win-stat">
+          <span>จับคู่ติดกัน</span>
+          <strong id="win-combo">0</strong>
+        </div>
+      </div>
+
+      <p id="win-best-note" class="best-note hidden">✨ ทำสถิติใหม่ได้ด้วย เก่งจัง!</p>
+
+      <div class="modal-actions">
+        <button id="btn-replay-level" class="btn btn-secondary" type="button">เล่นด่านนี้อีกครั้ง</button>
+        <button id="btn-next-level" class="btn btn-primary" type="button">ไปด่านต่อไป 🎀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Selector Modal -->
+  <div id="levels-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels">
+      <div class="modal-header">
+        <div>
+          <h2 id="levels-title" class="modal-title">เลือกด่านแสนสนุก 🌸</h2>
+          <p class="modal-subtitle">ค่อยๆ ไต่ระดับไปทีละนิด เล่นสนุกได้ทุกด่านเลย</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div id="levels-grid" class="levels-grid"></div>
+
+      <div class="levels-footer">
+        <span id="total-stars-label" class="total-stars">⭐ 0 / 36 ดาว</span>
+        <button id="btn-reset-progress" class="btn-link" type="button">ล้างสถิติทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "sweet_memory_match_v2";
+  const MISMATCH_DELAY_MS = 1100;
+  const PEEK_DURATION_MS = 2200;
+
+  const LEVELS = [
+    {
+      id: 1,
+      name: "สวนดอกไม้จิ๋ว",
+      difficulty: "อุ่นเครื่อง",
+      backIcon: "🌸",
+      cols: 2,
+      mobileCols: 2,
+      maxWidth: 340,
+      emojiSize: "3.6rem",
+      labelSize: "0.95rem",
+      peeks: 2,
+      items: [
+        { emoji: "🌸", label: "ซากุระ" },
+        { emoji: "🌷", label: "ทิวลิป" },
+      ],
+    },
+    {
+      id: 2,
+      name: "ผลไม้หวานฉ่ำ",
+      difficulty: "เริ่มต้น",
+      backIcon: "🍓",
+      cols: 3,
+      mobileCols: 3,
+      maxWidth: 480,
+      emojiSize: "3.2rem",
+      labelSize: "0.88rem",
+      peeks: 2,
+      items: [
+        { emoji: "🍓", label: "สตรอว์เบอร์รี" },
+        { emoji: "🍑", label: "ลูกพีช" },
+        { emoji: "🍒", label: "เชอร์รี" },
+      ],
+    },
+    {
+      id: 3,
+      name: "ขนมหวานแสนอร่อย",
+      difficulty: "เริ่มต้น",
+      backIcon: "🧁",
+      cols: 3,
+      mobileCols: 3,
+      maxWidth: 480,
+      emojiSize: "3.2rem",
+      labelSize: "0.88rem",
+      peeks: 2,
+      items: [
+        { emoji: "🧁", label: "คัพเค้ก" },
+        { emoji: "🍦", label: "ไอศกรีม" },
+        { emoji: "🍭", label: "อมยิ้ม" },
+      ],
+    },
+    {
+      id: 4,
+      name: "โบว์และของรัก",
+      difficulty: "ง่ายมาก",
+      backIcon: "🎀",
+      cols: 4,
+      mobileCols: 2,
+      maxWidth: 590,
+      emojiSize: "2.9rem",
+      labelSize: "0.84rem",
+      peeks: 2,
+      items: [
+        { emoji: "🎀", label: "โบว์สีชมพู" },
+        { emoji: "🧸", label: "ตุ๊กตาหมี" },
+        { emoji: "💖", label: "หัวใจวิ้ง" },
+        { emoji: "🎈", label: "ลูกโป่ง" },
+      ],
+    },
+    {
+      id: 5,
+      name: "สัตว์น้อยน่ารัก",
+      difficulty: "ง่ายมาก",
+      backIcon: "🐾",
+      cols: 4,
+      mobileCols: 2,
+      maxWidth: 590,
+      emojiSize: "2.9rem",
+      labelSize: "0.84rem",
+      peeks: 2,
+      items: [
+        { emoji: "🐰", label: "กระต่าย" },
+        { emoji: "🐱", label: "ลูกแมว" },
+        { emoji: "🐶", label: "ลูกหมา" },
+        { emoji: "🐥", label: "ลูกเจี๊ยบ" },
+      ],
+    },
+    {
+      id: 6,
+      name: "สวนผีเสื้อสีสวย",
+      difficulty: "ง่าย",
+      backIcon: "🦋",
+      cols: 5,
+      mobileCols: 3,
+      maxWidth: 700,
+      emojiSize: "2.65rem",
+      labelSize: "0.8rem",
+      peeks: 2,
+      items: [
+        { emoji: "🦋", label: "ผีเสื้อ" },
+        { emoji: "🌺", label: "ชบา" },
+        { emoji: "🌻", label: "ทานตะวัน" },
+        { emoji: "🌈", label: "สายรุ้ง" },
+        { emoji: "🐞", label: "เต่าทอง" },
+      ],
+    },
+    {
+      id: 7,
+      name: "ร้านเบเกอรี่สีชมพู",
+      difficulty: "ง่าย",
+      backIcon: "🍰",
+      cols: 5,
+      mobileCols: 3,
+      maxWidth: 700,
+      emojiSize: "2.65rem",
+      labelSize: "0.8rem",
+      peeks: 2,
+      items: [
+        { emoji: "🍰", label: "เค้กสตรอว์ฯ" },
+        { emoji: "🍩", label: "โดนัท" },
+        { emoji: "🍪", label: "คุกกี้" },
+        { emoji: "🍮", label: "พุดดิ้ง" },
+        { emoji: "🍬", label: "ลูกอม" },
+      ],
+    },
+    {
+      id: 8,
+      name: "เจ้าหญิงน้อย",
+      difficulty: "สบายๆ",
+      backIcon: "👑",
+      cols: 4,
+      mobileCols: 3,
+      maxWidth: 600,
+      emojiSize: "2.65rem",
+      labelSize: "0.8rem",
+      peeks: 2,
+      items: [
+        { emoji: "👑", label: "มงกุฎ" },
+        { emoji: "👸", label: "เจ้าหญิง" },
+        { emoji: "🏰", label: "ปราสาท" },
+        { emoji: "🌹", label: "กุหลาบ" },
+        { emoji: "🦢", label: "หงส์ขาว" },
+        { emoji: "✨", label: "ประกายดาว" },
+      ],
+    },
+    {
+      id: 9,
+      name: "แฟชั่นและเครื่องประดับ",
+      difficulty: "สบายๆ",
+      backIcon: "💎",
+      cols: 4,
+      mobileCols: 3,
+      maxWidth: 600,
+      emojiSize: "2.65rem",
+      labelSize: "0.8rem",
+      peeks: 2,
+      items: [
+        { emoji: "👗", label: "ชุดเดรส" },
+        { emoji: "👜", label: "กระเป๋า" },
+        { emoji: "👠", label: "รองเท้าสวย" },
+        { emoji: "👒", label: "หมวกปีกกว้าง" },
+        { emoji: "💍", label: "แหวนเพชร" },
+        { emoji: "💄", label: "ลิปสติก" },
+      ],
+    },
+    {
+      id: 10,
+      name: "ปาร์ตี้น้ำชา",
+      difficulty: "กำลังสนุก",
+      backIcon: "🫖",
+      cols: 4,
+      mobileCols: 4,
+      maxWidth: 610,
+      emojiSize: "2.45rem",
+      labelSize: "0.76rem",
+      peeks: 3,
+      items: [
+        { emoji: "🫖", label: "กาน้ำชา" },
+        { emoji: "🎂", label: "เค้กวันเกิด" },
+        { emoji: "🧇", label: "วาฟเฟิล" },
+        { emoji: "🥞", label: "แพนเค้ก" },
+        { emoji: "🍓", label: "สตรอว์เบอร์รี" },
+        { emoji: "🍨", label: "ถ้วยไอติม" },
+        { emoji: "🥐", label: "ครัวซองต์" },
+        { emoji: "💐", label: "ช่อดอกไม้" },
+      ],
+    },
+    {
+      id: 11,
+      name: "นางฟ้าและยูนิคอร์น",
+      difficulty: "ท้าทายนิดๆ",
+      backIcon: "🦄",
+      cols: 6,
+      mobileCols: 3,
+      maxWidth: 790,
+      emojiSize: "2.25rem",
+      labelSize: "0.72rem",
+      peeks: 3,
+      items: [
+        { emoji: "🦄", label: "ยูนิคอร์น" },
+        { emoji: "🧚", label: "นางฟ้า" },
+        { emoji: "🧜", label: "นางเงือก" },
+        { emoji: "🌟", label: "ดาวนำโชค" },
+        { emoji: "🌙", label: "พระจันทร์" },
+        { emoji: "☁️", label: "ก้อนเมฆ" },
+        { emoji: "🦋", label: "ผีเสื้อ" },
+        { emoji: "🔮", label: "ลูกแก้ว" },
+        { emoji: "🎀", label: "โบว์วิเศษ" },
+      ],
+    },
+    {
+      id: 12,
+      name: "ปราสาทแห่งความฝัน",
+      difficulty: "เจ้าหญิงนักจำ",
+      backIcon: "🏰",
+      cols: 5,
+      mobileCols: 4,
+      maxWidth: 740,
+      emojiSize: "2.25rem",
+      labelSize: "0.72rem",
+      peeks: 3,
+      items: [
+        { emoji: "🏰", label: "ปราสาท" },
+        { emoji: "👑", label: "มงกุฎทอง" },
+        { emoji: "🦄", label: "ยูนิคอร์น" },
+        { emoji: "👗", label: "ชุดราตรี" },
+        { emoji: "💎", label: "อัญมณี" },
+        { emoji: "🌹", label: "กุหลาบ" },
+        { emoji: "🦢", label: "หงส์ขาว" },
+        { emoji: "🧁", label: "คัพเค้ก" },
+        { emoji: "🎀", label: "ริบบิ้น" },
+        { emoji: "🌈", label: "สายรุ้ง" },
+      ],
+    },
+  ];
+
+  const MATCH_PRAISES = [
+    "เก่งมากเลย!",
+    "จำแม่นจังเลย!",
+    "ว้าว ตรงกันเป๊ะ!",
+    "สุดยอดไปเลยจ้า!",
+    "น่ารักมาก จับคู่ได้แล้ว!",
+  ];
+
+  // DOM Elements
+  const elBoard = document.getElementById("game-board");
+  const elLevelSubtitle = document.getElementById("level-subtitle");
+  const elStatLevel = document.getElementById("stat-level");
+  const elStatPairs = document.getElementById("stat-pairs");
+  const elStatMoves = document.getElementById("stat-moves");
+  const elStatTime = document.getElementById("stat-time");
+  const elStatCombo = document.getElementById("stat-combo");
+  const elComboCard = document.getElementById("combo-card");
+  const elProgressFill = document.getElementById("progress-fill");
+  const elStatusMessage = document.getElementById("status-message");
+  const elFooterNote = elStatusMessage.parentElement;
+
+  const btnPeek = document.getElementById("btn-peek");
+  const elPeekCount = document.getElementById("peek-count");
+  const btnLevels = document.getElementById("btn-levels");
+  const btnRestart = document.getElementById("btn-restart");
+  const btnSound = document.getElementById("btn-sound");
+
+  // Win Modal Elements
+  const winModal = document.getElementById("win-modal");
+  const elWinBadge = document.getElementById("win-badge");
+  const elWinTitle = document.getElementById("win-title");
+  const elWinSubtitle = document.getElementById("win-subtitle");
+  const elWinStars = document.getElementById("win-stars");
+  const elWinMoves = document.getElementById("win-moves");
+  const elWinTime = document.getElementById("win-time");
+  const elWinCombo = document.getElementById("win-combo");
+  const elWinBestNote = document.getElementById("win-best-note");
+  const btnReplayLevel = document.getElementById("btn-replay-level");
+  const btnNextLevel = document.getElementById("btn-next-level");
+
+  // Levels Modal Elements
+  const levelsModal = document.getElementById("levels-modal");
+  const elLevelsGrid = document.getElementById("levels-grid");
+  const elTotalStarsLabel = document.getElementById("total-stars-label");
+  const btnCloseLevels = document.getElementById("btn-close-levels");
+  const btnResetProgress = document.getElementById("btn-reset-progress");
+
+  // Confetti Canvas
+  const confettiCanvas = document.getElementById("confetti-canvas");
+  const confettiCtx = confettiCanvas.getContext("2d");
+
+  // Game State
+  let currentLevelIndex = 0;
+  let flippedCards = [];
+  let matchedPairs = 0;
+  let moves = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let peeksLeft = 2;
+  let elapsedSeconds = 0;
+  let timerInterval = null;
+  let hasStartedTimer = false;
+  let isLocked = false;
+  let isPeeking = false;
+  let pendingTimeout = null;
+  let soundEnabled = true;
+  let audioCtx = null;
+  let progress = loadProgress();
+
+  // Confetti State
+  let confettiPieces = [];
+  let confettiRaf = null;
+
+  // --- Soft Music-Box Audio Synthesizer (Web Audio API) ---
+  function getAudioContext() {
+    if (!audioCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        audioCtx = new AudioCtx();
+      }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = "sine", volume = 0.11, delay = 0) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  function playFlipSound() {
+    playTone(587.33, 0.09, "sine", 0.09);
+  }
+
+  function playMatchSound(currentCombo) {
+    const boost = Math.min(currentCombo - 1, 5) * 40;
+    playTone(659.25 + boost, 0.16, "sine", 0.11, 0);
+    playTone(783.99 + boost, 0.18, "sine", 0.11, 0.08);
+    playTone(1046.5 + boost, 0.24, "triangle", 0.1, 0.16);
+  }
+
+  function playMismatchSound() {
+    // Gentle soft bubble sound (not harsh for kids)
+    playTone(392, 0.14, "sine", 0.07, 0);
+    playTone(329.63, 0.18, "sine", 0.07, 0.1);
+  }
+
+  function playPeekSound() {
+    const notes = [659.25, 783.99, 987.77, 1318.5];
+    notes.forEach((n, idx) => {
+      playTone(n, 0.2, "sine", 0.09, idx * 0.06);
+    });
+  }
+
+  function playWinSound() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((n, idx) => {
+      playTone(n, 0.28, "triangle", 0.12, idx * 0.1);
+    });
+  }
+
+  // --- Persistence ---
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return {
+            records: parsed.records || {},
+            soundEnabled: typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : true,
+          };
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return { records: {}, soundEnabled: true };
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  // --- Utilities ---
+  function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function formatTime(totalSeconds) {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  // Generous kid-friendly star scoring
+  function calculateStars(totalPairs, totalMoves) {
+    if (totalMoves <= Math.ceil(totalPairs * 1.8)) return 3;
+    if (totalMoves <= Math.ceil(totalPairs * 2.6)) return 2;
+    return 1;
+  }
+
+  function setStatus(message, tone = "") {
+    elStatusMessage.textContent = message;
+    elFooterNote.classList.remove("success", "mismatch");
+    if (tone) {
+      elFooterNote.classList.add(tone);
+    }
+  }
+
+  function applyBoardGridLayout(level) {
+    const isSmallScreen = window.innerWidth <= 560;
+    const cols = isSmallScreen ? level.mobileCols : level.cols;
+    elBoard.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    elBoard.style.maxWidth = `${level.maxWidth}px`;
+    elBoard.style.setProperty("--emoji-size", isSmallScreen ? "2rem" : level.emojiSize);
+    elBoard.style.setProperty("--label-size", isSmallScreen ? "0.68rem" : level.labelSize);
+  }
+
+  // --- Timer ---
+  function startTimer() {
+    if (hasStartedTimer) return;
+    hasStartedTimer = true;
+    timerInterval = window.setInterval(() => {
+      elapsedSeconds += 1;
+      elStatTime.textContent = formatTime(elapsedSeconds);
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval !== null) {
+      window.clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  // --- HUD Update ---
+  function updateHud() {
+    const level = LEVELS[currentLevelIndex];
+    const totalPairs = level.items.length;
+
+    elLevelSubtitle.textContent = `ด่าน ${level.id} • ${level.name} (${level.difficulty})`;
+    elStatLevel.textContent = `${level.id} / ${LEVELS.length}`;
+    elStatPairs.textContent = `${matchedPairs} / ${totalPairs}`;
+    elStatMoves.textContent = String(moves);
+    elStatTime.textContent = formatTime(elapsedSeconds);
+    elStatCombo.textContent = `x${combo}`;
+    elComboCard.classList.toggle("hot", combo >= 2);
+
+    elPeekCount.textContent = String(peeksLeft);
+    btnPeek.disabled = peeksLeft <= 0 || isPeeking || matchedPairs === totalPairs;
+
+    const pct = totalPairs > 0 ? Math.round((matchedPairs / totalPairs) * 100) : 0;
+    elProgressFill.style.width = `${pct}%`;
+  }
+
+  // --- Start / Load Level ---
+  function loadLevel(index) {
+    if (pendingTimeout !== null) {
+      window.clearTimeout(pendingTimeout);
+      pendingTimeout = null;
+    }
+    stopTimer();
+    hideModals();
+
+    currentLevelIndex = Math.max(0, Math.min(index, LEVELS.length - 1));
+    const level = LEVELS[currentLevelIndex];
+
+    flippedCards = [];
+    matchedPairs = 0;
+    moves = 0;
+    combo = 0;
+    maxCombo = 0;
+    peeksLeft = level.peeks;
+    elapsedSeconds = 0;
+    hasStartedTimer = false;
+    isLocked = false;
+    isPeeking = false;
+
+    const deckData = shuffle(
+      level.items.flatMap((item, pairId) => [
+        { pairId, emoji: item.emoji, label: item.label },
+        { pairId, emoji: item.emoji, label: item.label },
+      ])
+    );
+
+    elBoard.innerHTML = "";
+    applyBoardGridLayout(level);
+
+    deckData.forEach((cardData, cardIdx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "card";
+      btn.dataset.pairId = String(cardData.pairId);
+      btn.dataset.label = cardData.label;
+      btn.setAttribute("aria-label", `การ์ดใบที่ ${cardIdx + 1} ยังไม่เปิด`);
+
+      btn.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face card-back">
+            <span class="card-back-mark" aria-hidden="true">${level.backIcon}</span>
+          </div>
+          <div class="card-face card-front">
+            <span class="card-emoji" aria-hidden="true">${cardData.emoji}</span>
+            <span class="card-label">${cardData.label}</span>
+          </div>
+        </div>
+      `;
+
+      btn.addEventListener("click", () => handleCardClick(btn));
+      elBoard.appendChild(btn);
+    });
+
+    updateHud();
+    setStatus(`ด่าน ${level.id}: ${level.name} — มาจับคู่ให้ครบ ${level.items.length} คู่กันเถอะ 💕`);
+  }
+
+  // --- Peek / Hint Helper ---
+  function handlePeek() {
+    const level = LEVELS[currentLevelIndex];
+    if (isLocked || isPeeking || peeksLeft <= 0 || matchedPairs === level.items.length) {
+      return;
+    }
+
+    peeksLeft -= 1;
+    isLocked = true;
+    isPeeking = true;
+
+    // Close any single flipped card first so state stays clean
+    flippedCards.forEach((c) => {
+      c.classList.remove("flipped");
+      c.setAttribute("aria-label", "การ์ดปิดอยู่");
+    });
+    flippedCards = [];
+
+    const unmatchedCards = Array.from(elBoard.querySelectorAll(".card:not(.matched)"));
+    unmatchedCards.forEach((c) => c.classList.add("flipped"));
+
+    playPeekSound();
+    updateHud();
+    setStatus("✨ แอบดูแป๊บนึงนะ... รีบจำตำแหน่งกันเร็ว!", "success");
+
+    pendingTimeout = window.setTimeout(() => {
+      pendingTimeout = null;
+      unmatchedCards.forEach((c) => {
+        if (!c.classList.contains("matched")) {
+          c.classList.remove("flipped");
+        }
+      });
+      isLocked = false;
+      isPeeking = false;
+      updateHud();
+      setStatus("จำได้แล้วใช่ไหมเอ่ย ลองเปิดจับคู่เลยจ้า 💕");
+    }, PEEK_DURATION_MS);
+  }
+
+  // --- Core Flip & Match Logic ---
+  function handleCardClick(cardEl) {
+    if (isLocked || isPeeking) return;
+    if (cardEl.classList.contains("flipped") || cardEl.classList.contains("matched")) {
+      return;
+    }
+
+    startTimer();
+    playFlipSound();
+
+    cardEl.classList.add("flipped");
+    cardEl.setAttribute("aria-label", `เปิดแล้ว: ${cardEl.dataset.label}`);
+    flippedCards.push(cardEl);
+
+    if (flippedCards.length === 1) {
+      setStatus(`เปิดเจอ "${cardEl.dataset.label}" แล้ว คู่ของมันอยู่ไหนน้า?`);
+      return;
+    }
+
+    if (flippedCards.length === 2) {
+      moves += 1;
+      isLocked = true;
+      const [firstCard, secondCard] = flippedCards;
+      const isMatch = firstCard.dataset.pairId === secondCard.dataset.pairId;
+
+      if (isMatch) {
+        matchedPairs += 1;
+        combo += 1;
+        if (combo > maxCombo) maxCombo = combo;
+
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+        firstCard.setAttribute("aria-label", `จับคู่สำเร็จ: ${firstCard.dataset.label}`);
+        secondCard.setAttribute("aria-label", `จับคู่สำเร็จ: ${secondCard.dataset.label}`);
+
+        playMatchSound(combo);
+        updateHud();
+
+        const praise = MATCH_PRAISES[matchedPairs % MATCH_PRAISES.length];
+        const comboMsg = combo >= 2 ? ` ✨ ติดกัน ${combo} คู่แล้ว!` : "";
+        setStatus(`${praise} จับคู่ "${firstCard.dataset.label}" ได้แล้ว${comboMsg}`, "success");
+
+        flippedCards = [];
+
+        const totalPairs = LEVELS[currentLevelIndex].items.length;
+        if (matchedPairs === totalPairs) {
+          stopTimer();
+          pendingTimeout = window.setTimeout(() => {
+            pendingTimeout = null;
+            isLocked = false;
+            handleLevelWin();
+          }, 520);
+        } else {
+          pendingTimeout = window.setTimeout(() => {
+            pendingTimeout = null;
+            isLocked = false;
+          }, 240);
+        }
+      } else {
+        combo = 0;
+        updateHud();
+        firstCard.classList.add("mismatch");
+        secondCard.classList.add("mismatch");
+        playMismatchSound();
+        setStatus("ยังไม่ตรงกันจ้า จำไว้ให้ดีแล้วลองใหม่อีกทีนะ 💕", "mismatch");
+
+        pendingTimeout = window.setTimeout(() => {
+          pendingTimeout = null;
+          firstCard.classList.remove("flipped", "mismatch");
+          secondCard.classList.remove("flipped", "mismatch");
+          firstCard.setAttribute("aria-label", "การ์ดปิดอยู่");
+          secondCard.setAttribute("aria-label", "การ์ดปิดอยู่");
+          flippedCards = [];
+          isLocked = false;
+        }, MISMATCH_DELAY_MS);
+      }
+    }
+  }
+
+  // --- Level Complete ---
+  function handleLevelWin() {
+    const level = LEVELS[currentLevelIndex];
+    const stars = calculateStars(level.items.length, moves);
+    const prev = progress.records[level.id];
+
+    const isNewBest =
+      !prev ||
+      stars > prev.stars ||
+      moves < prev.bestMoves ||
+      (moves === prev.bestMoves && elapsedSeconds < prev.bestTime);
+
+    progress.records[level.id] = {
+      stars: prev ? Math.max(prev.stars, stars) : stars,
+      bestMoves: prev ? Math.min(prev.bestMoves, moves) : moves,
+      bestTime: prev ? Math.min(prev.bestTime, elapsedSeconds) : elapsedSeconds,
+    };
+    saveProgress();
+
+    const isLastLevel = currentLevelIndex === LEVELS.length - 1;
+    elWinBadge.textContent = isLastLevel ? "👑" : level.backIcon;
+    elWinTitle.textContent = isLastLevel
+      ? "เก่งที่สุดเลย! ผ่านครบทั้ง 12 ด่านแล้ว!"
+      : `เก่งมากเลย! ผ่านด่าน ${level.id} แล้ว`;
+    elWinSubtitle.textContent = isLastLevel
+      ? "ความจำสุดยอดเหมือนเจ้าหญิงคนเก่งเลยจ้า 💖"
+      : `${level.name} — พร้อมไปสนุกด่านต่อไปหรือยังเอ่ย?`;
+
+    const starSpans = elWinStars.querySelectorAll(".star");
+    starSpans.forEach((span, idx) => {
+      span.classList.toggle("earned", idx < stars);
+    });
+
+    elWinMoves.textContent = `${moves} ครั้ง`;
+    elWinTime.textContent = formatTime(elapsedSeconds);
+    elWinCombo.textContent = `${maxCombo} คู่`;
+    elWinBestNote.classList.toggle("hidden", !isNewBest);
+
+    btnNextLevel.textContent = isLastLevel ? "กลับไปเล่นด่าน 1 🎀" : `ไปด่าน ${level.id + 1} 🎀`;
+
+    playWinSound();
+    launchConfetti();
+    winModal.classList.remove("hidden");
+  }
+
+  // --- Level Selector Modal ---
+  function renderLevelsModal() {
+    elLevelsGrid.innerHTML = "";
+    let totalStars = 0;
+
+    LEVELS.forEach((level, idx) => {
+      const rec = progress.records[level.id];
+      const earnedStars = rec ? rec.stars : 0;
+      totalStars += earnedStars;
+
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "level-tile";
+      if (idx === currentLevelIndex) {
+        tile.classList.add("current");
+      }
+
+      const starsHtml = "★".repeat(earnedStars) + "☆".repeat(3 - earnedStars);
+      const bestText = rec
+        ? `สถิติดีสุด: ${rec.bestMoves} ครั้ง • ${formatTime(rec.bestTime)}`
+        : "ยังไม่เคยเล่นด่านนี้";
+
+      tile.innerHTML = `
+        <div class="level-tile-top">
+          <span class="level-tile-name">${level.backIcon} ด่าน ${level.id}: ${level.name}</span>
+          <span class="level-tile-stars" aria-label="${earnedStars} จาก 3 ดาว">${starsHtml}</span>
+        </div>
+        <div class="level-tile-meta">
+          <span>${level.items.length * 2} ใบ (${level.items.length} คู่) • ${level.difficulty}</span>
+        </div>
+        <div class="level-tile-meta">
+          <span>${bestText}</span>
+        </div>
+      `;
+
+      tile.addEventListener("click", () => {
+        loadLevel(idx);
+      });
+
+      elLevelsGrid.appendChild(tile);
+    });
+
+    elTotalStarsLabel.textContent = `⭐ ${totalStars} / ${LEVELS.length * 3} ดาว`;
+    levelsModal.classList.remove("hidden");
+  }
+
+  function hideModals() {
+    winModal.classList.add("hidden");
+    levelsModal.classList.add("hidden");
+  }
+
+  // --- Pastel Confetti Effect ---
+  function resizeConfettiCanvas() {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+  }
+
+  function launchConfetti() {
+    resizeConfettiCanvas();
+    const colors = ["#f472b6", "#f9a8d4", "#c084fc", "#fbbf24", "#fbcfe8", "#6ee7b7", "#ffffff"];
+    confettiPieces = Array.from({ length: 90 }, () => ({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 140,
+      size: 6 + Math.random() * 7,
+      vx: (Math.random() - 0.5) * 3.8,
+      vy: 2.2 + Math.random() * 4,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.18,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      shape: Math.random() > 0.5 ? "circle" : "petal",
+      alpha: 1,
+    }));
+
+    if (confettiRaf !== null) {
+      window.cancelAnimationFrame(confettiRaf);
+    }
+
+    const tick = () => {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let alive = 0;
+
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.rot += p.vRot;
+        if (p.y > confettiCanvas.height * 0.78) {
+          p.alpha = Math.max(0, p.alpha - 0.025);
+        }
+        if (p.alpha > 0.02 && p.y < confettiCanvas.height + 40) {
+          alive += 1;
+          confettiCtx.save();
+          confettiCtx.globalAlpha = p.alpha;
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          if (p.shape === "circle") {
+            confettiCtx.beginPath();
+            confettiCtx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+            confettiCtx.fill();
+          } else {
+            confettiCtx.beginPath();
+            confettiCtx.ellipse(0, 0, p.size * 0.65, p.size * 0.38, 0, 0, Math.PI * 2);
+            confettiCtx.fill();
+          }
+          confettiCtx.restore();
+        }
+      }
+
+      if (alive > 0) {
+        confettiRaf = window.requestAnimationFrame(tick);
+      } else {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiRaf = null;
+      }
+    };
+
+    confettiRaf = window.requestAnimationFrame(tick);
+  }
+
+  // --- Sound Button ---
+  function updateSoundButton() {
+    btnSound.textContent = soundEnabled ? "🔊" : "🔇";
+    btnSound.title = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+  }
+
+  // --- Event Listeners ---
+  btnPeek.addEventListener("click", handlePeek);
+
+  btnRestart.addEventListener("click", () => {
+    loadLevel(currentLevelIndex);
+  });
+
+  btnLevels.addEventListener("click", () => {
+    renderLevelsModal();
+  });
+
+  btnCloseLevels.addEventListener("click", () => {
+    levelsModal.classList.add("hidden");
+  });
+
+  levelsModal.addEventListener("click", (e) => {
+    if (e.target === levelsModal) {
+      levelsModal.classList.add("hidden");
+    }
+  });
+
+  btnResetProgress.addEventListener("click", () => {
+    progress.records = {};
+    saveProgress();
+    renderLevelsModal();
+  });
+
+  btnReplayLevel.addEventListener("click", () => {
+    loadLevel(currentLevelIndex);
+  });
+
+  btnNextLevel.addEventListener("click", () => {
+    const nextIdx = (currentLevelIndex + 1) % LEVELS.length;
+    loadLevel(nextIdx);
+  });
+
+  btnSound.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    progress.soundEnabled = soundEnabled;
+    saveProgress();
+    updateSoundButton();
+    if (soundEnabled) {
+      playFlipSound();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    applyBoardGridLayout(LEVELS[currentLevelIndex]);
+    resizeConfettiCanvas();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      hideModals();
+    }
+  });
+
+  // --- Init ---
+  window.addEventListener(
+    "touchstart",
+    () => {
+      if (soundEnabled) getAudioContext();
+    },
+    { once: true, passive: true }
+  );
+  soundEnabled = progress.soundEnabled;
+  updateSoundButton();
+  resizeConfettiCanvas();
+  loadLevel(0);
+})();
+
+  </script>
+</body>
+</html>

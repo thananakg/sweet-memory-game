@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="เกมจับคู่แสนหวาน" />
+  <title>เกมจับคู่ความจำ แสนหวาน — Sweet Memory Match</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🎀</span>
+        <div>
+          <h1 class="brand-title">เกมจับคู่แสนหวาน</h1>
+          <p class="brand-subtitle" id="level-subtitle">ด่าน 1 • สวนดอกไม้จิ๋ว</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-peek" class="icon-btn btn-peek" type="button" title="แอบดูไพ่ทั้งหมดชั่วครู่">
+          <span aria-hidden="true">✨</span>
+          <span>แอบดู (<span id="peek-count">2</span>)</span>
+        </button>
+        <button id="btn-levels" class="icon-btn" type="button" title="เลือกด่าน">
+          <span aria-hidden="true">🌸</span>
+          <span>เลือกด่าน</span>
+        </button>
+        <button id="btn-restart" class="icon-btn" type="button" title="เริ่มด่านนี้ใหม่">
+          <span aria-hidden="true">🔄</span>
+          <span>เริ่มใหม่</span>
+        </button>
+        <button id="btn-sound" class="icon-btn icon-only" type="button" aria-label="เปิดหรือปิดเสียง" title="เสียง: เปิด">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD Stats -->
+    <section class="hud" aria-label="สถานะการเล่น">
+      <div class="stat-card">
+        <span class="stat-label">ด่าน</span>
+        <strong class="stat-value" id="stat-level">1 / 12</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">จับคู่แล้ว</span>
+        <strong class="stat-value" id="stat-pairs">0 / 2</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">จำนวนเปิด</span>
+        <strong class="stat-value" id="stat-moves">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">เวลา</span>
+        <strong class="stat-value" id="stat-time">00:00</strong>
+      </div>
+      <div class="stat-card stat-combo" id="combo-card">
+        <span class="stat-label">ต่อเนื่อง</span>
+        <strong class="stat-value" id="stat-combo">x0</strong>
+      </div>
+    </section>
+
+    <!-- Progress Bar -->
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Game Board -->
+    <main class="board-wrapper">
+      <div id="game-board" class="game-board" role="grid" aria-label="กระดานเกมจับคู่"></div>
+    </main>
+
+    <!-- Footer Hint -->
+    <footer class="footer-note">
+      <span id="status-message">แตะการ์ดทีละใบ แล้วจับคู่ภาพที่เหมือนกันให้ครบนะจ๊ะ 💕</span>
+    </footer>
+  </div>
+
+  <!-- Level Complete Modal -->
+  <div id="win-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card">
+      <div class="win-badge" id="win-badge">👑</div>
+      <h2 id="win-title" class="modal-title">เก่งมากเลย! ผ่านด่านแล้ว</h2>
+      <p id="win-subtitle" class="modal-subtitle">ความจำยอดเยี่ยมสุดๆ ไปเลยจ้า</p>
+
+      <div class="stars-row" id="win-stars" aria-label="คะแนนดาว">
+        <span class="star">★</span>
+        <span class="star">★</span>
+        <span class="star">★</span>
+      </div>
+
+      <div class="win-stats">
+        <div class="win-stat">
+          <span>เปิดทั้งหมด</span>
+          <strong id="win-moves">0</strong>
+        </div>
+        <div class="win-stat">
+          <span>เวลาที่ใช้</span>
+          <strong id="win-time">00:00</strong>
+        </div>
+        <div class="win-stat">
+          <span>จับคู่ติดกัน</span>
+          <strong id="win-combo">0</strong>
+        </div>
+      </div>
+
+      <p id="win-best-note" class="best-note hidden">✨ ทำสถิติใหม่ได้ด้วย เก่งจัง!</p>
+
+      <div class="modal-actions">
+        <button id="btn-replay-level" class="btn btn-secondary" type="button">เล่นด่านนี้อีกครั้ง</button>
+        <button id="btn-next-level" class="btn btn-primary" type="button">ไปด่านต่อไป 🎀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Selector Modal -->
+  <div id="levels-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels">
+      <div class="modal-header">
+        <div>
+          <h2 id="levels-title" class="modal-title">เลือกด่านแสนสนุก 🌸</h2>
+          <p class="modal-subtitle">ค่อยๆ ไต่ระดับไปทีละนิด เล่นสนุกได้ทุกด่านเลย</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div id="levels-grid" class="levels-grid"></div>
+
+      <div class="levels-footer">
+        <span id="total-stars-label" class="total-stars">⭐ 0 / 36 ดาว</span>
+        <button id="btn-reset-progress" class="btn-link" type="button">ล้างสถิติทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
