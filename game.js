@@ -2,8 +2,12 @@
   "use strict";
 
   const STORAGE_KEY = "sweet_memory_match_v2";
+  const CUSTOM_DB_NAME = "SweetMemoryCustomCardsDB";
+  const CUSTOM_DB_STORE = "cards";
   const MISMATCH_DELAY_MS = 1100;
   const PEEK_DURATION_MS = 2200;
+  const CROP_W = 320;
+  const CROP_H = 348; // 0.92 aspect ratio matching card front
 
   const LEVELS = [
     {
@@ -11,11 +15,6 @@
       name: "สวนดอกไม้จิ๋ว",
       difficulty: "อุ่นเครื่อง",
       backIcon: "🌸",
-      cols: 2,
-      mobileCols: 2,
-      maxWidth: 340,
-      emojiSize: "3.6rem",
-      labelSize: "0.95rem",
       peeks: 2,
       items: [
         { emoji: "🌸", label: "ซากุระ" },
@@ -27,11 +26,6 @@
       name: "ผลไม้หวานฉ่ำ",
       difficulty: "เริ่มต้น",
       backIcon: "🍓",
-      cols: 3,
-      mobileCols: 3,
-      maxWidth: 480,
-      emojiSize: "3.2rem",
-      labelSize: "0.88rem",
       peeks: 2,
       items: [
         { emoji: "🍓", label: "สตรอว์เบอร์รี" },
@@ -44,11 +38,6 @@
       name: "ขนมหวานแสนอร่อย",
       difficulty: "เริ่มต้น",
       backIcon: "🧁",
-      cols: 3,
-      mobileCols: 3,
-      maxWidth: 480,
-      emojiSize: "3.2rem",
-      labelSize: "0.88rem",
       peeks: 2,
       items: [
         { emoji: "🧁", label: "คัพเค้ก" },
@@ -61,11 +50,6 @@
       name: "โบว์และของรัก",
       difficulty: "ง่ายมาก",
       backIcon: "🎀",
-      cols: 4,
-      mobileCols: 2,
-      maxWidth: 590,
-      emojiSize: "2.9rem",
-      labelSize: "0.84rem",
       peeks: 2,
       items: [
         { emoji: "🎀", label: "โบว์สีชมพู" },
@@ -79,11 +63,6 @@
       name: "สัตว์น้อยน่ารัก",
       difficulty: "ง่ายมาก",
       backIcon: "🐾",
-      cols: 4,
-      mobileCols: 2,
-      maxWidth: 590,
-      emojiSize: "2.9rem",
-      labelSize: "0.84rem",
       peeks: 2,
       items: [
         { emoji: "🐰", label: "กระต่าย" },
@@ -97,11 +76,6 @@
       name: "สวนผีเสื้อสีสวย",
       difficulty: "ง่าย",
       backIcon: "🦋",
-      cols: 5,
-      mobileCols: 3,
-      maxWidth: 700,
-      emojiSize: "2.65rem",
-      labelSize: "0.8rem",
       peeks: 2,
       items: [
         { emoji: "🦋", label: "ผีเสื้อ" },
@@ -116,11 +90,6 @@
       name: "ร้านเบเกอรี่สีชมพู",
       difficulty: "ง่าย",
       backIcon: "🍰",
-      cols: 5,
-      mobileCols: 3,
-      maxWidth: 700,
-      emojiSize: "2.65rem",
-      labelSize: "0.8rem",
       peeks: 2,
       items: [
         { emoji: "🍰", label: "เค้กสตรอว์ฯ" },
@@ -135,11 +104,6 @@
       name: "เจ้าหญิงน้อย",
       difficulty: "สบายๆ",
       backIcon: "👑",
-      cols: 4,
-      mobileCols: 3,
-      maxWidth: 600,
-      emojiSize: "2.65rem",
-      labelSize: "0.8rem",
       peeks: 2,
       items: [
         { emoji: "👑", label: "มงกุฎ" },
@@ -155,11 +119,6 @@
       name: "แฟชั่นและเครื่องประดับ",
       difficulty: "สบายๆ",
       backIcon: "💎",
-      cols: 4,
-      mobileCols: 3,
-      maxWidth: 600,
-      emojiSize: "2.65rem",
-      labelSize: "0.8rem",
       peeks: 2,
       items: [
         { emoji: "👗", label: "ชุดเดรส" },
@@ -175,11 +134,6 @@
       name: "ปาร์ตี้น้ำชา",
       difficulty: "กำลังสนุก",
       backIcon: "🫖",
-      cols: 4,
-      mobileCols: 4,
-      maxWidth: 610,
-      emojiSize: "2.45rem",
-      labelSize: "0.76rem",
       peeks: 3,
       items: [
         { emoji: "🫖", label: "กาน้ำชา" },
@@ -197,11 +151,6 @@
       name: "นางฟ้าและยูนิคอร์น",
       difficulty: "ท้าทายนิดๆ",
       backIcon: "🦄",
-      cols: 6,
-      mobileCols: 3,
-      maxWidth: 790,
-      emojiSize: "2.25rem",
-      labelSize: "0.72rem",
       peeks: 3,
       items: [
         { emoji: "🦄", label: "ยูนิคอร์น" },
@@ -220,11 +169,6 @@
       name: "ปราสาทแห่งความฝัน",
       difficulty: "เจ้าหญิงนักจำ",
       backIcon: "🏰",
-      cols: 5,
-      mobileCols: 4,
-      maxWidth: 740,
-      emojiSize: "2.25rem",
-      labelSize: "0.72rem",
       peeks: 3,
       items: [
         { emoji: "🏰", label: "ปราสาท" },
@@ -240,6 +184,8 @@
       ],
     },
   ];
+
+  const CUSTOM_BACK_ICONS = ["📸", "🎀", "🌸", "💖", "👑", "✨"];
 
   const MATCH_PRAISES = [
     "เก่งมากเลย!",
@@ -263,6 +209,7 @@
   const elStatusMessage = document.getElementById("status-message");
   const elFooterNote = elStatusMessage.parentElement;
 
+  const btnCustom = document.getElementById("btn-custom");
   const btnPeek = document.getElementById("btn-peek");
   const elPeekCount = document.getElementById("peek-count");
   const btnLevels = document.getElementById("btn-levels");
@@ -289,11 +236,45 @@
   const btnCloseLevels = document.getElementById("btn-close-levels");
   const btnResetProgress = document.getElementById("btn-reset-progress");
 
+  // Custom Cards Library Modal Elements
+  const customModal = document.getElementById("custom-modal");
+  const btnCloseCustom = document.getElementById("btn-close-custom");
+  const elCustomFileInput = document.getElementById("custom-file-input");
+  const btnSelectAllCustom = document.getElementById("btn-select-all-custom");
+  const btnClearSelectCustom = document.getElementById("btn-clear-select-custom");
+  const elCustomEmpty = document.getElementById("custom-empty");
+  const elCustomCardsGrid = document.getElementById("custom-cards-grid");
+  const elCustomSelectedCount = document.getElementById("custom-selected-count");
+  const elCustomStagePreview = document.getElementById("custom-stage-preview");
+  const btnBackNormal = document.getElementById("btn-back-normal");
+  const btnStartCustom = document.getElementById("btn-start-custom");
+
+  // Photo Crop Modal Elements
+  const cropModal = document.getElementById("crop-modal");
+  const elCropQueueSubtitle = document.getElementById("crop-queue-subtitle");
+  const btnCancelCrop = document.getElementById("btn-cancel-crop");
+  const elCropViewport = document.getElementById("crop-viewport");
+  const elCropCanvas = document.getElementById("crop-canvas");
+  const cropCtx = elCropCanvas.getContext("2d");
+  const btnZoomOut = document.getElementById("btn-zoom-out");
+  const elCropZoomSlider = document.getElementById("crop-zoom-slider");
+  const btnZoomIn = document.getElementById("btn-zoom-in");
+  const elCropZoomLabel = document.getElementById("crop-zoom-label");
+  const btnCropRotate = document.getElementById("btn-crop-rotate");
+  const btnCropReset = document.getElementById("btn-crop-reset");
+  const elCropLabelInput = document.getElementById("crop-label-input");
+  const btnSkipCrop = document.getElementById("btn-skip-crop");
+  const btnSaveCrop = document.getElementById("btn-save-crop");
+
   // Confetti Canvas
   const confettiCanvas = document.getElementById("confetti-canvas");
   const confettiCtx = confettiCanvas.getContext("2d");
 
   // Game State
+  let gameMode = "normal"; // "normal" | "custom"
+  let customCards = [];
+  let customLevels = [];
+  let customSessionSelected = [];
   let currentLevelIndex = 0;
   let flippedCards = [];
   let matchedPairs = 0;
@@ -311,9 +292,101 @@
   let audioCtx = null;
   let progress = loadProgress();
 
+  // Cropper State
+  let cropQueue = [];
+  let cropQueueIndex = 0;
+  let cropImage = null;
+  let cropObjectUrl = null;
+  let cropZoom = 1;
+  let cropRotation = 0;
+  let cropOffsetX = 0;
+  let cropOffsetY = 0;
+  const activePointers = new Map();
+  let lastPinchDist = null;
+  let lastPointerMid = null;
+
   // Confetti State
   let confettiPieces = [];
   let confettiRaf = null;
+
+  // --- Helpers ---
+  function getActiveLevels() {
+    return gameMode === "custom" && customLevels.length > 0 ? customLevels : LEVELS;
+  }
+
+  function escapeHtml(text) {
+    return String(text || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // --- IndexedDB for Custom Cards (100% Local on Device) ---
+  function openCustomDB() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") {
+        reject(new Error("IndexedDB unavailable"));
+        return;
+      }
+      const req = indexedDB.open(CUSTOM_DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(CUSTOM_DB_STORE)) {
+          db.createObjectStore(CUSTOM_DB_STORE, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function loadCustomCardsFromDB() {
+    try {
+      const db = await openCustomDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(CUSTOM_DB_STORE, "readonly");
+        const store = tx.objectStore(CUSTOM_DB_STORE);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const items = (req.result || []).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          resolve(items);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  async function saveCustomCardToDB(card) {
+    try {
+      const db = await openCustomDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(CUSTOM_DB_STORE, "readwrite");
+        tx.objectStore(CUSTOM_DB_STORE).put(card);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {
+      // Fallback: stays in memory for this session
+    }
+  }
+
+  async function deleteCustomCardFromDB(id) {
+    try {
+      const db = await openCustomDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(CUSTOM_DB_STORE, "readwrite");
+        tx.objectStore(CUSTOM_DB_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {
+      // Ignore storage error
+    }
+  }
 
   // --- Soft Music-Box Audio Synthesizer (Web Audio API) ---
   function getAudioContext() {
@@ -363,7 +436,6 @@
   }
 
   function playMismatchSound() {
-    // Gentle soft bubble sound (not harsh for kids)
     playTone(392, 0.14, "sine", 0.07, 0);
     playTone(329.63, 0.18, "sine", 0.07, 0.1);
   }
@@ -382,7 +454,7 @@
     });
   }
 
-  // --- Persistence ---
+  // --- Persistence (Normal Mode Records) ---
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -425,7 +497,6 @@
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }
 
-  // Generous kid-friendly star scoring
   function calculateStars(totalPairs, totalMoves) {
     if (totalMoves <= Math.ceil(totalPairs * 1.8)) return 3;
     if (totalMoves <= Math.ceil(totalPairs * 2.6)) return 2;
@@ -440,6 +511,57 @@
     }
   }
 
+  // --- Custom Level Progression Builder ---
+  // Example: if user selects 10 custom cards -> stages use 3, 4, 6, 8, 10 pairs (6, 8, 12, 16, 20 cards)
+  function buildCustomStagePairCounts(selectedCount) {
+    const n = Math.max(0, Math.floor(selectedCount));
+    if (n < 2) return [];
+    const presets = {
+      2: [2],
+      3: [2, 3],
+      4: [2, 3, 4],
+      5: [3, 4, 5],
+      6: [3, 4, 5, 6],
+      7: [3, 5, 6, 7],
+      8: [3, 4, 6, 8],
+      9: [3, 5, 6, 8, 9],
+      10: [3, 4, 6, 8, 10],
+    };
+    if (presets[n]) return presets[n];
+
+    const stages = [4, 6, 8, 10];
+    let next = 12;
+    while (next < n) {
+      stages.push(next);
+      next += 2;
+    }
+    if (stages[stages.length - 1] !== n) {
+      stages.push(n);
+    }
+    return stages;
+  }
+
+  function buildCustomLevels(selectedCards) {
+    const counts = buildCustomStagePairCounts(selectedCards.length);
+    return counts.map((pairCount, idx) => {
+      const picked = shuffle(selectedCards).slice(0, pairCount);
+      return {
+        id: idx + 1,
+        name: `การ์ดรูปเอง ด่าน ${idx + 1}`,
+        difficulty: `${pairCount * 2} ใบ`,
+        backIcon: CUSTOM_BACK_ICONS[idx % CUSTOM_BACK_ICONS.length],
+        peeks: pairCount >= 8 ? 3 : 2,
+        isCustom: true,
+        items: picked.map((card, i) => ({
+          image: card.image,
+          label: card.label || `รูปที่ ${i + 1}`,
+          showCaption: Boolean(card.label && card.label.trim()),
+        })),
+      };
+    });
+  }
+
+  // --- Exact-Rectangle Zero-Scroll Board Fitter ---
   function getExactGridCandidates(totalCards) {
     const balanced = [];
     const fallback = [];
@@ -461,6 +583,7 @@
   }
 
   function applyBoardGridLayout(level) {
+    if (!level) return;
     const totalCards = level.items.length * 2;
     const candidates = getExactGridCandidates(totalCards);
 
@@ -471,7 +594,7 @@
     const availH = Math.max(180, elBoardWrapper.clientHeight - padY - 2);
 
     const gap = availW < 440 || availH < 440 ? 8 : 12;
-    const cardAspect = 0.92; // width / height
+    const cardAspect = 0.92;
     const maxCardWCap = 175;
     const maxCardHCap = Math.round(maxCardWCap / cardAspect);
 
@@ -482,7 +605,6 @@
       const cardW = Math.max(36, Math.floor(Math.min(maxWByWidth, maxHByHeight * cardAspect, maxCardWCap)));
       const cardH = Math.max(40, Math.floor(Math.min(cardW / cardAspect, maxHByHeight, maxCardHCap)));
       const area = cardW * cardH;
-      // Small tie-breaker favors landscape-oriented rows when sizes are virtually equal
       const score = area + (cand.cols >= cand.rows ? 10 : 0);
 
       if (!best || score > best.score) {
@@ -525,11 +647,19 @@
 
   // --- HUD Update ---
   function updateHud() {
-    const level = LEVELS[currentLevelIndex];
+    const activeLevels = getActiveLevels();
+    const level = activeLevels[currentLevelIndex];
     const totalPairs = level.items.length;
 
-    elLevelSubtitle.textContent = `ด่าน ${level.id} • ${level.name} (${level.difficulty})`;
-    elStatLevel.textContent = `${level.id} / ${LEVELS.length}`;
+    btnCustom.classList.toggle("active-mode", gameMode === "custom");
+
+    if (gameMode === "custom") {
+      elLevelSubtitle.textContent = `โหมดรูปเอง • ด่าน ${level.id}/${activeLevels.length} (${totalPairs} คู่)`;
+    } else {
+      elLevelSubtitle.textContent = `ด่าน ${level.id} • ${level.name} (${level.difficulty})`;
+    }
+
+    elStatLevel.textContent = `${level.id} / ${activeLevels.length}`;
     elStatPairs.textContent = `${matchedPairs} / ${totalPairs}`;
     elStatMoves.textContent = String(moves);
     elStatTime.textContent = formatTime(elapsedSeconds);
@@ -552,8 +682,9 @@
     stopTimer();
     hideModals();
 
-    currentLevelIndex = Math.max(0, Math.min(index, LEVELS.length - 1));
-    const level = LEVELS[currentLevelIndex];
+    const activeLevels = getActiveLevels();
+    currentLevelIndex = Math.max(0, Math.min(index, activeLevels.length - 1));
+    const level = activeLevels[currentLevelIndex];
 
     flippedCards = [];
     matchedPairs = 0;
@@ -568,15 +699,15 @@
 
     const deckData = shuffle(
       level.items.flatMap((item, pairId) => [
-        { pairId, emoji: item.emoji, label: item.label },
-        { pairId, emoji: item.emoji, label: item.label },
+        { pairId, ...item },
+        { pairId, ...item },
       ])
     );
 
     elBoard.innerHTML = "";
     applyBoardGridLayout(level);
     window.requestAnimationFrame(() => {
-      applyBoardGridLayout(LEVELS[currentLevelIndex]);
+      applyBoardGridLayout(getActiveLevels()[currentLevelIndex]);
     });
 
     deckData.forEach((cardData, cardIdx) => {
@@ -584,18 +715,25 @@
       btn.type = "button";
       btn.className = "card";
       btn.dataset.pairId = String(cardData.pairId);
-      btn.dataset.label = cardData.label;
+      btn.dataset.label = cardData.label || `รูปที่ ${cardData.pairId + 1}`;
       btn.setAttribute("aria-label", `การ์ดใบที่ ${cardIdx + 1} ยังไม่เปิด`);
+
+      const frontHtml = cardData.image
+        ? `<div class="card-face card-front has-photo">
+             <img class="card-photo" src="${cardData.image}" alt="${escapeHtml(cardData.label)}" draggable="false" />
+             ${cardData.showCaption ? `<span class="card-photo-caption">${escapeHtml(cardData.label)}</span>` : ""}
+           </div>`
+        : `<div class="card-face card-front">
+             <span class="card-emoji" aria-hidden="true">${cardData.emoji}</span>
+             <span class="card-label">${escapeHtml(cardData.label)}</span>
+           </div>`;
 
       btn.innerHTML = `
         <div class="card-inner">
           <div class="card-face card-back">
             <span class="card-back-mark" aria-hidden="true">${level.backIcon}</span>
           </div>
-          <div class="card-face card-front">
-            <span class="card-emoji" aria-hidden="true">${cardData.emoji}</span>
-            <span class="card-label">${cardData.label}</span>
-          </div>
+          ${frontHtml}
         </div>
       `;
 
@@ -604,12 +742,16 @@
     });
 
     updateHud();
-    setStatus(`ด่าน ${level.id}: ${level.name} — มาจับคู่ให้ครบ ${level.items.length} คู่กันเถอะ 💕`);
+    if (gameMode === "custom") {
+      setStatus(`📸 โหมดรูปเอง ด่าน ${level.id}/${activeLevels.length} — จับคู่ให้ครบ ${level.items.length} คู่กันเถอะ!`);
+    } else {
+      setStatus(`ด่าน ${level.id}: ${level.name} — มาจับคู่ให้ครบ ${level.items.length} คู่กันเถอะ 💕`);
+    }
   }
 
   // --- Peek / Hint Helper ---
   function handlePeek() {
-    const level = LEVELS[currentLevelIndex];
+    const level = getActiveLevels()[currentLevelIndex];
     if (isLocked || isPeeking || peeksLeft <= 0 || matchedPairs === level.items.length) {
       return;
     }
@@ -618,7 +760,6 @@
     isLocked = true;
     isPeeking = true;
 
-    // Close any single flipped card first so state stays clean
     flippedCards.forEach((c) => {
       c.classList.remove("flipped");
       c.setAttribute("aria-label", "การ์ดปิดอยู่");
@@ -690,7 +831,7 @@
 
         flippedCards = [];
 
-        const totalPairs = LEVELS[currentLevelIndex].items.length;
+        const totalPairs = getActiveLevels()[currentLevelIndex].items.length;
         if (matchedPairs === totalPairs) {
           stopTimer();
           pendingTimeout = window.setTimeout(() => {
@@ -727,31 +868,47 @@
 
   // --- Level Complete ---
   function handleLevelWin() {
-    const level = LEVELS[currentLevelIndex];
+    const activeLevels = getActiveLevels();
+    const level = activeLevels[currentLevelIndex];
     const stars = calculateStars(level.items.length, moves);
-    const prev = progress.records[level.id];
+    let isNewBest = false;
 
-    const isNewBest =
-      !prev ||
-      stars > prev.stars ||
-      moves < prev.bestMoves ||
-      (moves === prev.bestMoves && elapsedSeconds < prev.bestTime);
+    if (gameMode === "normal") {
+      const prev = progress.records[level.id];
+      isNewBest =
+        !prev ||
+        stars > prev.stars ||
+        moves < prev.bestMoves ||
+        (moves === prev.bestMoves && elapsedSeconds < prev.bestTime);
 
-    progress.records[level.id] = {
-      stars: prev ? Math.max(prev.stars, stars) : stars,
-      bestMoves: prev ? Math.min(prev.bestMoves, moves) : moves,
-      bestTime: prev ? Math.min(prev.bestTime, elapsedSeconds) : elapsedSeconds,
-    };
-    saveProgress();
+      progress.records[level.id] = {
+        stars: prev ? Math.max(prev.stars, stars) : stars,
+        bestMoves: prev ? Math.min(prev.bestMoves, moves) : moves,
+        bestTime: prev ? Math.min(prev.bestTime, elapsedSeconds) : elapsedSeconds,
+      };
+      saveProgress();
+    }
 
-    const isLastLevel = currentLevelIndex === LEVELS.length - 1;
+    const isLastLevel = currentLevelIndex === activeLevels.length - 1;
     elWinBadge.textContent = isLastLevel ? "👑" : level.backIcon;
-    elWinTitle.textContent = isLastLevel
-      ? "เก่งที่สุดเลย! ผ่านครบทั้ง 12 ด่านแล้ว!"
-      : `เก่งมากเลย! ผ่านด่าน ${level.id} แล้ว`;
-    elWinSubtitle.textContent = isLastLevel
-      ? "ความจำสุดยอดเหมือนเจ้าหญิงคนเก่งเลยจ้า 💖"
-      : `${level.name} — พร้อมไปสนุกด่านต่อไปหรือยังเอ่ย?`;
+
+    if (gameMode === "custom") {
+      elWinTitle.textContent = isLastLevel
+        ? "เก่งที่สุดเลย! ผ่านครบทุกด่านรูปเองแล้ว!"
+        : `เก่งมากเลย! ผ่านด่านรูปเอง ${level.id}/${activeLevels.length} แล้ว`;
+      elWinSubtitle.textContent = isLastLevel
+        ? "จำรูปของตัวเองได้แม่นสุดๆ ไปเลยจ้า 💖"
+        : `ต่อไปจะเพิ่มเป็น ${activeLevels[currentLevelIndex + 1].items.length} คู่ (${activeLevels[currentLevelIndex + 1].items.length * 2} ใบ) นะ!`;
+      btnNextLevel.textContent = isLastLevel ? "เล่นโหมดรูปเองอีกครั้ง 🎀" : `ไปด่านรูปเอง ${level.id + 1} 🎀`;
+    } else {
+      elWinTitle.textContent = isLastLevel
+        ? "เก่งที่สุดเลย! ผ่านครบทั้ง 12 ด่านแล้ว!"
+        : `เก่งมากเลย! ผ่านด่าน ${level.id} แล้ว`;
+      elWinSubtitle.textContent = isLastLevel
+        ? "ความจำสุดยอดเหมือนเจ้าหญิงคนเก่งเลยจ้า 💖"
+        : `${level.name} — พร้อมไปสนุกด่านต่อไปหรือยังเอ่ย?`;
+      btnNextLevel.textContent = isLastLevel ? "กลับไปเล่นด่าน 1 🎀" : `ไปด่าน ${level.id + 1} 🎀`;
+    }
 
     const starSpans = elWinStars.querySelectorAll(".star");
     starSpans.forEach((span, idx) => {
@@ -763,14 +920,12 @@
     elWinCombo.textContent = `${maxCombo} คู่`;
     elWinBestNote.classList.toggle("hidden", !isNewBest);
 
-    btnNextLevel.textContent = isLastLevel ? "กลับไปเล่นด่าน 1 🎀" : `ไปด่าน ${level.id + 1} 🎀`;
-
     playWinSound();
     launchConfetti();
     winModal.classList.remove("hidden");
   }
 
-  // --- Level Selector Modal ---
+  // --- Level Selector Modal (Normal 12 Levels) ---
   function renderLevelsModal() {
     elLevelsGrid.innerHTML = "";
     let totalStars = 0;
@@ -783,7 +938,7 @@
       const tile = document.createElement("button");
       tile.type = "button";
       tile.className = "level-tile";
-      if (idx === currentLevelIndex) {
+      if (gameMode === "normal" && idx === currentLevelIndex) {
         tile.classList.add("current");
       }
 
@@ -806,6 +961,7 @@
       `;
 
       tile.addEventListener("click", () => {
+        gameMode = "normal";
         loadLevel(idx);
       });
 
@@ -816,9 +972,284 @@
     levelsModal.classList.remove("hidden");
   }
 
+  // --- Custom Cards Library Modal ---
+  function renderCustomModal() {
+    const selected = customCards.filter((c) => c.selected);
+    const hasCards = customCards.length > 0;
+
+    elCustomEmpty.classList.toggle("hidden", hasCards);
+    elCustomCardsGrid.classList.toggle("hidden", !hasCards);
+    btnBackNormal.classList.toggle("hidden", gameMode !== "custom");
+
+    elCustomCardsGrid.innerHTML = "";
+    customCards.forEach((card) => {
+      const item = document.createElement("div");
+      item.className = `custom-card-item${card.selected ? " selected" : ""}`;
+      item.setAttribute("role", "button");
+      item.setAttribute("tabindex", "0");
+      item.setAttribute("aria-pressed", String(Boolean(card.selected)));
+
+      item.innerHTML = `
+        <img src="${card.image}" alt="${escapeHtml(card.label || "การ์ดรูปเอง")}" />
+        <span class="custom-card-check" aria-hidden="true">✓</span>
+        <button class="custom-card-delete" type="button" title="ลบการ์ดนี้" aria-label="ลบการ์ดนี้">✕</button>
+        ${card.label ? `<span class="custom-card-name">${escapeHtml(card.label)}</span>` : ""}
+      `;
+
+      const toggleSelect = async () => {
+        card.selected = !card.selected;
+        await saveCustomCardToDB(card);
+        renderCustomModal();
+      };
+
+      item.addEventListener("click", (e) => {
+        if (e.target.closest(".custom-card-delete")) return;
+        toggleSelect();
+      });
+
+      item.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleSelect();
+        }
+      });
+
+      const delBtn = item.querySelector(".custom-card-delete");
+      delBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        customCards = customCards.filter((c) => c.id !== card.id);
+        await deleteCustomCardFromDB(card.id);
+        renderCustomModal();
+      });
+
+      elCustomCardsGrid.appendChild(item);
+    });
+
+    const count = selected.length;
+    elCustomSelectedCount.textContent = `เลือกแล้ว ${count} รูป (จากทั้งหมด ${customCards.length} รูป)`;
+
+    if (count < 2) {
+      elCustomStagePreview.textContent = "เลือกรูปอย่างน้อย 2 รูปเพื่อเริ่มเล่น";
+      btnStartCustom.disabled = true;
+    } else {
+      const stages = buildCustomStagePairCounts(count);
+      const cardCountsStr = stages.map((p) => `${p * 2} ใบ`).join(" ➜ ");
+      elCustomStagePreview.textContent = `ไต่ระดับ ${stages.length} ด่าน: ${cardCountsStr}`;
+      btnStartCustom.disabled = false;
+    }
+
+    customModal.classList.remove("hidden");
+  }
+
+  // --- Interactive Photo Cropper (Touch Pan + Pinch Zoom + Rotate) ---
+  function getRotatedImgDims() {
+    if (!cropImage) return { w: 1, h: 1 };
+    const swapped = cropRotation % 180 !== 0;
+    return {
+      w: swapped ? cropImage.naturalHeight : cropImage.naturalWidth,
+      h: swapped ? cropImage.naturalWidth : cropImage.naturalHeight,
+    };
+  }
+
+  function getCropBaseScale() {
+    const dims = getRotatedImgDims();
+    return Math.max(CROP_W / dims.w, CROP_H / dims.h);
+  }
+
+  function clampCropOffsets() {
+    if (!cropImage) return;
+    const dims = getRotatedImgDims();
+    const scale = getCropBaseScale() * cropZoom;
+    const drawnW = dims.w * scale;
+    const drawnH = dims.h * scale;
+    const maxX = Math.max(0, (drawnW - CROP_W) / 2);
+    const maxY = Math.max(0, (drawnH - CROP_H) / 2);
+    cropOffsetX = Math.max(-maxX, Math.min(maxX, cropOffsetX));
+    cropOffsetY = Math.max(-maxY, Math.min(maxY, cropOffsetY));
+  }
+
+  function renderCropCanvas() {
+    if (!cropImage) return;
+    clampCropOffsets();
+
+    elCropCanvas.width = CROP_W;
+    elCropCanvas.height = CROP_H;
+
+    cropCtx.save();
+    cropCtx.fillStyle = "#fff5f8";
+    cropCtx.fillRect(0, 0, CROP_W, CROP_H);
+
+    const scale = getCropBaseScale() * cropZoom;
+    cropCtx.translate(CROP_W / 2 + cropOffsetX, CROP_H / 2 + cropOffsetY);
+    cropCtx.rotate((cropRotation * Math.PI) / 180);
+    cropCtx.scale(scale, scale);
+    cropCtx.drawImage(cropImage, -cropImage.naturalWidth / 2, -cropImage.naturalHeight / 2);
+    cropCtx.restore();
+
+    elCropZoomSlider.value = String(cropZoom);
+    elCropZoomLabel.textContent = `${cropZoom.toFixed(1)}x`;
+  }
+
+  function setCropZoom(nextZoom) {
+    cropZoom = Math.max(1, Math.min(3.5, nextZoom));
+    renderCropCanvas();
+  }
+
+  function cleanupCropObjectUrl() {
+    if (cropObjectUrl) {
+      URL.revokeObjectURL(cropObjectUrl);
+      cropObjectUrl = null;
+    }
+  }
+
+  function loadCurrentCropQueueItem() {
+    cleanupCropObjectUrl();
+    activePointers.clear();
+    lastPinchDist = null;
+    lastPointerMid = null;
+
+    if (cropQueueIndex >= cropQueue.length) {
+      cropQueue = [];
+      cropQueueIndex = 0;
+      cropImage = null;
+      cropModal.classList.add("hidden");
+      renderCustomModal();
+      return;
+    }
+
+    const file = cropQueue[cropQueueIndex];
+    const total = cropQueue.length;
+    elCropQueueSubtitle.textContent =
+      total > 1
+        ? `รูปที่ ${cropQueueIndex + 1} / ${total} • ลากจัดตำแหน่ง หรือใช้นิ้วถ่างเพื่อขยาย`
+        : "ลากจัดตำแหน่ง หรือใช้นิ้วถ่าง/เลื่อนเพื่อขยาย";
+    btnSaveCrop.textContent =
+      cropQueueIndex < total - 1 ? "บันทึกและไปรูปถัดไป ➜" : "บันทึกการ์ดนี้ ✨";
+    btnSkipCrop.textContent = total > 1 ? "ข้ามรูปนี้" : "ยกเลิก";
+
+    elCropLabelInput.value = "";
+    cropZoom = 1;
+    cropRotation = 0;
+    cropOffsetX = 0;
+    cropOffsetY = 0;
+
+    cropObjectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      cropImage = img;
+      customModal.classList.add("hidden");
+      cropModal.classList.remove("hidden");
+      renderCropCanvas();
+    };
+    img.onerror = () => {
+      cropQueueIndex += 1;
+      loadCurrentCropQueueItem();
+    };
+    img.src = cropObjectUrl;
+  }
+
+  function startCropQueue(fileList) {
+    const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+    if (files.length === 0) return;
+    cropQueue = files;
+    cropQueueIndex = 0;
+    loadCurrentCropQueueItem();
+  }
+
+  // Pointer Events for smooth 1-finger pan + 2-finger pinch-zoom on iPad/iPhone & Desktop
+  function getPointerDistance(p1, p2) {
+    return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+  }
+
+  function getPointerMidpoint(p1, p2) {
+    return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+  }
+
+  elCropViewport.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    elCropViewport.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    const pts = Array.from(activePointers.values());
+    if (pts.length === 2) {
+      lastPinchDist = getPointerDistance(pts[0], pts[1]);
+      lastPointerMid = getPointerMidpoint(pts[0], pts[1]);
+    } else if (pts.length === 1) {
+      lastPinchDist = null;
+      lastPointerMid = { x: pts[0].x, y: pts[0].y };
+    }
+  });
+
+  elCropViewport.addEventListener("pointermove", (e) => {
+    if (!activePointers.has(e.pointerId) || !cropImage) return;
+    e.preventDefault();
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    const rect = elCropViewport.getBoundingClientRect();
+    const scaleToCanvas = rect.width > 0 ? CROP_W / rect.width : 1;
+    const pts = Array.from(activePointers.values());
+
+    if (pts.length === 1 && lastPointerMid) {
+      const dx = (pts[0].x - lastPointerMid.x) * scaleToCanvas;
+      const dy = (pts[0].y - lastPointerMid.y) * scaleToCanvas;
+      cropOffsetX += dx;
+      cropOffsetY += dy;
+      lastPointerMid = { x: pts[0].x, y: pts[0].y };
+      renderCropCanvas();
+    } else if (pts.length === 2) {
+      const dist = getPointerDistance(pts[0], pts[1]);
+      const mid = getPointerMidpoint(pts[0], pts[1]);
+      if (lastPinchDist && lastPinchDist > 8) {
+        const factor = dist / lastPinchDist;
+        cropZoom = Math.max(1, Math.min(3.5, cropZoom * factor));
+      }
+      if (lastPointerMid) {
+        cropOffsetX += (mid.x - lastPointerMid.x) * scaleToCanvas;
+        cropOffsetY += (mid.y - lastPointerMid.y) * scaleToCanvas;
+      }
+      lastPinchDist = dist;
+      lastPointerMid = mid;
+      renderCropCanvas();
+    }
+  });
+
+  function handlePointerRelease(e) {
+    activePointers.delete(e.pointerId);
+    const pts = Array.from(activePointers.values());
+    if (pts.length === 1) {
+      lastPinchDist = null;
+      lastPointerMid = { x: pts[0].x, y: pts[0].y };
+    } else if (pts.length === 2) {
+      lastPinchDist = getPointerDistance(pts[0], pts[1]);
+      lastPointerMid = getPointerMidpoint(pts[0], pts[1]);
+    } else {
+      lastPinchDist = null;
+      lastPointerMid = null;
+    }
+  }
+
+  elCropViewport.addEventListener("pointerup", handlePointerRelease);
+  elCropViewport.addEventListener("pointercancel", handlePointerRelease);
+
+  elCropViewport.addEventListener(
+    "wheel",
+    (e) => {
+      if (!cropImage) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      setCropZoom(cropZoom + delta);
+    },
+    { passive: false }
+  );
+
   function hideModals() {
     winModal.classList.add("hidden");
     levelsModal.classList.add("hidden");
+    customModal.classList.add("hidden");
+    cropModal.classList.add("hidden");
+    cleanupCropObjectUrl();
+    cropQueue = [];
+    cropImage = null;
   }
 
   // --- Pastel Confetti Effect ---
@@ -923,13 +1354,131 @@
     renderLevelsModal();
   });
 
+  // Custom Cards Library Listeners
+  btnCustom.addEventListener("click", () => {
+    renderCustomModal();
+  });
+
+  btnCloseCustom.addEventListener("click", () => {
+    customModal.classList.add("hidden");
+  });
+
+  customModal.addEventListener("click", (e) => {
+    if (e.target === customModal) {
+      customModal.classList.add("hidden");
+    }
+  });
+
+  elCustomFileInput.addEventListener("change", (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      startCropQueue(e.target.files);
+    }
+    e.target.value = "";
+  });
+
+  btnSelectAllCustom.addEventListener("click", async () => {
+    for (const card of customCards) {
+      card.selected = true;
+      await saveCustomCardToDB(card);
+    }
+    renderCustomModal();
+  });
+
+  btnClearSelectCustom.addEventListener("click", async () => {
+    for (const card of customCards) {
+      card.selected = false;
+      await saveCustomCardToDB(card);
+    }
+    renderCustomModal();
+  });
+
+  btnBackNormal.addEventListener("click", () => {
+    gameMode = "normal";
+    loadLevel(0);
+  });
+
+  btnStartCustom.addEventListener("click", () => {
+    const selected = customCards.filter((c) => c.selected);
+    if (selected.length < 2) return;
+    customSessionSelected = selected.slice();
+    customLevels = buildCustomLevels(customSessionSelected);
+    gameMode = "custom";
+    loadLevel(0);
+  });
+
+  // Photo Cropper Listeners
+  elCropZoomSlider.addEventListener("input", () => {
+    setCropZoom(parseFloat(elCropZoomSlider.value));
+  });
+
+  btnZoomOut.addEventListener("click", () => {
+    setCropZoom(cropZoom - 0.18);
+  });
+
+  btnZoomIn.addEventListener("click", () => {
+    setCropZoom(cropZoom + 0.18);
+  });
+
+  btnCropRotate.addEventListener("click", () => {
+    cropRotation = (cropRotation + 90) % 360;
+    cropOffsetX = 0;
+    cropOffsetY = 0;
+    renderCropCanvas();
+  });
+
+  btnCropReset.addEventListener("click", () => {
+    cropZoom = 1;
+    cropRotation = 0;
+    cropOffsetX = 0;
+    cropOffsetY = 0;
+    renderCropCanvas();
+  });
+
+  btnSaveCrop.addEventListener("click", async () => {
+    if (!cropImage) return;
+    renderCropCanvas();
+    const dataUrl = elCropCanvas.toDataURL("image/jpeg", 0.86);
+    const newCard = {
+      id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      label: elCropLabelInput.value.trim(),
+      image: dataUrl,
+      selected: true,
+      createdAt: Date.now(),
+    };
+    customCards.push(newCard);
+    await saveCustomCardToDB(newCard);
+    cropQueueIndex += 1;
+    loadCurrentCropQueueItem();
+  });
+
+  btnSkipCrop.addEventListener("click", () => {
+    cropQueueIndex += 1;
+    loadCurrentCropQueueItem();
+  });
+
+  btnCancelCrop.addEventListener("click", () => {
+    cleanupCropObjectUrl();
+    cropQueue = [];
+    cropImage = null;
+    cropModal.classList.add("hidden");
+    renderCustomModal();
+  });
+
+  // Win Modal Listeners
   btnReplayLevel.addEventListener("click", () => {
     loadLevel(currentLevelIndex);
   });
 
   btnNextLevel.addEventListener("click", () => {
-    const nextIdx = (currentLevelIndex + 1) % LEVELS.length;
-    loadLevel(nextIdx);
+    const activeLevels = getActiveLevels();
+    const isLast = currentLevelIndex === activeLevels.length - 1;
+    if (gameMode === "custom" && isLast) {
+      customLevels = buildCustomLevels(customSessionSelected);
+      loadLevel(0);
+    } else {
+      const nextIdx = (currentLevelIndex + 1) % activeLevels.length;
+      loadLevel(nextIdx);
+    }
   });
 
   btnSound.addEventListener("click", () => {
@@ -943,7 +1492,7 @@
   });
 
   const refitBoard = () => {
-    applyBoardGridLayout(LEVELS[currentLevelIndex]);
+    applyBoardGridLayout(getActiveLevels()[currentLevelIndex]);
     resizeConfettiCanvas();
   };
 
@@ -954,7 +1503,7 @@
 
   if (typeof ResizeObserver !== "undefined") {
     const ro = new ResizeObserver(() => {
-      applyBoardGridLayout(LEVELS[currentLevelIndex]);
+      applyBoardGridLayout(getActiveLevels()[currentLevelIndex]);
     });
     ro.observe(elBoardWrapper);
   }
@@ -977,4 +1526,8 @@
   updateSoundButton();
   resizeConfettiCanvas();
   loadLevel(0);
+
+  loadCustomCardsFromDB().then((cards) => {
+    customCards = cards;
+  });
 })();

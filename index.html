@@ -41,6 +41,10 @@
       </div>
 
       <div class="top-actions">
+        <button id="btn-custom" class="icon-btn btn-custom" type="button" title="สร้างและเล่นการ์ดรูปเอง">
+          <span aria-hidden="true">📸</span>
+          <span>รูปเอง</span>
+        </button>
         <button id="btn-peek" class="icon-btn btn-peek" type="button" title="แอบดูไพ่ทั้งหมดชั่วครู่">
           <span aria-hidden="true">✨</span>
           <span>แอบดู (<span id="peek-count">2</span>)</span>
@@ -152,6 +156,89 @@
       <div class="levels-footer">
         <span id="total-stars-label" class="total-stars">⭐ 0 / 36 ดาว</span>
         <button id="btn-reset-progress" class="btn-link" type="button">ล้างสถิติทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Cards Library Modal -->
+  <div id="custom-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="custom-title">
+    <div class="modal-card modal-custom">
+      <div class="modal-header">
+        <div>
+          <h2 id="custom-title" class="modal-title">คลังการ์ดรูปเอง 📸</h2>
+          <p class="modal-subtitle">รูปเก็บไว้ในเครื่องนี้เท่านั้น เลือกรูปแล้วเริ่มเล่นแบบไต่ระดับได้เลย</p>
+        </div>
+        <button id="btn-close-custom" class="close-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div class="custom-toolbar">
+        <label class="btn btn-secondary btn-upload" for="custom-file-input">
+          ➕ เพิ่มรูปจากอัลบั้ม
+        </label>
+        <input id="custom-file-input" type="file" accept="image/*" multiple hidden />
+        <div class="custom-select-actions">
+          <button id="btn-select-all-custom" class="btn-chip" type="button">เลือกทั้งหมด</button>
+          <button id="btn-clear-select-custom" class="btn-chip" type="button">ไม่เลือก</button>
+        </div>
+      </div>
+
+      <div id="custom-empty" class="custom-empty">
+        <div class="custom-empty-icon">🖼️</div>
+        <p>ยังไม่มีการ์ดรูปเองเลย</p>
+        <span>กดปุ่ม <strong>“➕ เพิ่มรูปจากอัลบั้ม”</strong> เพื่อเลือกรูปครอบครัว สัตว์เลี้ยง หรือของโปรดมาทำเป็นการ์ด (ปรับครอปและขยายได้ทุกรูป!)</span>
+      </div>
+
+      <div id="custom-cards-grid" class="custom-cards-grid hidden"></div>
+
+      <div class="custom-start-bar">
+        <div class="custom-plan-info">
+          <strong id="custom-selected-count">เลือกแล้ว 0 รูป</strong>
+          <span id="custom-stage-preview">เลือกรูปอย่างน้อย 2 รูปเพื่อเริ่มเล่น</span>
+        </div>
+        <div class="custom-start-actions">
+          <button id="btn-back-normal" class="btn btn-secondary hidden" type="button">กลับโหมดปกติ</button>
+          <button id="btn-start-custom" class="btn btn-primary" type="button" disabled>🎀 เริ่มเล่นโหมดรูปเอง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Crop & Adjust Modal -->
+  <div id="crop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+    <div class="modal-card modal-crop">
+      <div class="modal-header">
+        <div>
+          <h2 id="crop-title" class="modal-title">ปรับแต่งรูปการ์ด ✂️</h2>
+          <p id="crop-queue-subtitle" class="modal-subtitle">ลากจัดตำแหน่ง หรือใช้นิ้วถ่าง/เลื่อนเพื่อขยาย</p>
+        </div>
+        <button id="btn-cancel-crop" class="close-btn" type="button" aria-label="ยกเลิก">✕</button>
+      </div>
+
+      <div class="crop-stage-wrap">
+        <div id="crop-viewport" class="crop-viewport" aria-label="พื้นที่ปรับครอปรูป">
+          <canvas id="crop-canvas" class="crop-canvas"></canvas>
+          <div class="crop-guide" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="crop-controls">
+        <div class="crop-zoom-row">
+          <button id="btn-zoom-out" class="zoom-step-btn" type="button" aria-label="ย่อรูป">−</button>
+          <input id="crop-zoom-slider" class="zoom-slider" type="range" min="1" max="3.5" step="0.02" value="1" aria-label="ระดับการขยาย" />
+          <button id="btn-zoom-in" class="zoom-step-btn" type="button" aria-label="ขยายรูป">+</button>
+          <span id="crop-zoom-label" class="zoom-label">1.0x</span>
+        </div>
+
+        <div class="crop-quick-row">
+          <button id="btn-crop-rotate" class="btn-chip" type="button">↻ หมุน 90°</button>
+          <button id="btn-crop-reset" class="btn-chip" type="button">🎯 จัดกึ่งกลาง</button>
+          <input id="crop-label-input" class="crop-label-input" type="text" maxlength="16" placeholder="ชื่อการ์ด (ไม่ใส่ก็ได้)" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-skip-crop" class="btn btn-secondary" type="button">ข้ามรูปนี้</button>
+        <button id="btn-save-crop" class="btn btn-primary" type="button">บันทึกการ์ดนี้ ✨</button>
       </div>
     </div>
   </div>
