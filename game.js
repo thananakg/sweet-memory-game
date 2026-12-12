@@ -242,8 +242,11 @@
   const elCustomFileInput = document.getElementById("custom-file-input");
   const btnSelectAllCustom = document.getElementById("btn-select-all-custom");
   const btnClearSelectCustom = document.getElementById("btn-clear-select-custom");
+  const btnExportCustom = document.getElementById("btn-export-custom");
+  const elCustomImportInput = document.getElementById("custom-import-input");
   const elCustomEmpty = document.getElementById("custom-empty");
   const elCustomCardsGrid = document.getElementById("custom-cards-grid");
+  const elCustomMaxPills = document.getElementById("custom-max-pills");
   const elCustomSelectedCount = document.getElementById("custom-selected-count");
   const elCustomStagePreview = document.getElementById("custom-stage-preview");
   const btnBackNormal = document.getElementById("btn-back-normal");
@@ -275,6 +278,7 @@
   let customCards = [];
   let customLevels = [];
   let customSessionSelected = [];
+  let customCardBag = []; // Fair rolling shuffled pool so all selected photos rotate evenly
   let currentLevelIndex = 0;
   let flippedCards = [];
   let matchedPairs = 0;
@@ -454,7 +458,7 @@
     });
   }
 
-  // --- Persistence (Normal Mode Records) ---
+  // --- Persistence (Normal Mode Records & Preferences) ---
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -464,13 +468,15 @@
           return {
             records: parsed.records || {},
             soundEnabled: typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : true,
+            lastMode: parsed.lastMode === "custom" ? "custom" : "normal",
+            customMaxPairs: [5, 6, 8, 10].includes(parsed.customMaxPairs) ? parsed.customMaxPairs : 10,
           };
         }
       }
     } catch {
       // Ignore storage errors
     }
-    return { records: {}, soundEnabled: true };
+    return { records: {}, soundEnabled: true, lastMode: "normal", customMaxPairs: 10 };
   }
 
   function saveProgress() {
@@ -511,11 +517,10 @@
     }
   }
 
-  // --- Custom Level Progression Builder ---
-  // Example: if user selects 10 custom cards -> stages use 3, 4, 6, 8, 10 pairs (6, 8, 12, 16, 20 cards)
-  function buildCustomStagePairCounts(selectedCount) {
-    const n = Math.max(0, Math.floor(selectedCount));
-    if (n < 2) return [];
+  // --- Custom Level Progression & Fair Rolling Random Pool ---
+  function buildCustomStagePairCounts(selectedCount, maxPairs = 10) {
+    const cap = Math.min(Math.max(0, Math.floor(selectedCount)), Math.max(2, Math.floor(maxPairs)));
+    if (cap < 2) return [];
     const presets = {
       2: [2],
       3: [2, 3],
@@ -527,38 +532,71 @@
       9: [3, 5, 6, 8, 9],
       10: [3, 4, 6, 8, 10],
     };
-    if (presets[n]) return presets[n];
-
-    const stages = [4, 6, 8, 10];
-    let next = 12;
-    while (next < n) {
-      stages.push(next);
-      next += 2;
-    }
-    if (stages[stages.length - 1] !== n) {
-      stages.push(n);
-    }
-    return stages;
+    return presets[cap] || [3, 4, 6, 8, 10];
   }
 
-  function buildCustomLevels(selectedCards) {
-    const counts = buildCustomStagePairCounts(selectedCards.length);
-    return counts.map((pairCount, idx) => {
-      const picked = shuffle(selectedCards).slice(0, pairCount);
-      return {
-        id: idx + 1,
-        name: `การ์ดรูปเอง ด่าน ${idx + 1}`,
-        difficulty: `${pairCount * 2} ใบ`,
-        backIcon: CUSTOM_BACK_ICONS[idx % CUSTOM_BACK_ICONS.length],
-        peeks: pairCount >= 8 ? 3 : 2,
-        isCustom: true,
-        items: picked.map((card, i) => ({
-          image: card.image,
-          label: card.label || `รูปที่ ${i + 1}`,
-          showCaption: Boolean(card.label && card.label.trim()),
-        })),
-      };
-    });
+  function resetCustomCardBag() {
+    customCardBag = shuffle(customSessionSelected);
+  }
+
+  // Draws `pairCount` distinct photos fairly from `customSessionSelected`,
+  // rotating through unseen photos first before reshuffling the pool!
+  function drawFromCustomPool(pairCount) {
+    const pool = customSessionSelected;
+    if (pool.length === 0) return [];
+    const target = Math.min(pairCount, pool.length);
+    const chosen = [];
+    const fromOldBag = [];
+    const chosenIds = new Set();
+
+    while (chosen.length < target && customCardBag.length > 0) {
+      const next = customCardBag.pop();
+      if (next && !chosenIds.has(next.id)) {
+        chosen.push(next);
+        fromOldBag.push(next);
+        chosenIds.add(next.id);
+      }
+    }
+
+    if (chosen.length < target) {
+      // Start a fresh cycle: draw remaining needed cards from unseen pool items,
+      // and keep only items NOT yet used in this new cycle inside customCardBag.
+      const freshRest = shuffle(pool.filter((c) => !chosenIds.has(c.id)));
+      while (chosen.length < target && freshRest.length > 0) {
+        const next = freshRest.pop();
+        chosen.push(next);
+        chosenIds.add(next.id);
+      }
+      customCardBag = [...shuffle(fromOldBag), ...freshRest];
+    }
+
+    return chosen;
+  }
+
+  function buildCustomLevels(selectedCards, maxPairs = 10) {
+    const counts = buildCustomStagePairCounts(selectedCards.length, maxPairs);
+    return counts.map((pairCount, idx) => ({
+      id: idx + 1,
+      pairCount,
+      name: `การ์ดรูปเอง ด่าน ${idx + 1}`,
+      difficulty: `${pairCount * 2} ใบ`,
+      backIcon: CUSTOM_BACK_ICONS[idx % CUSTOM_BACK_ICONS.length],
+      peeks: pairCount >= 8 ? 3 : 2,
+      isCustom: true,
+      items: [],
+    }));
+  }
+
+  function startCustomSession(selectedCards, levelIdx = 0) {
+    if (!selectedCards || selectedCards.length < 2) return false;
+    customSessionSelected = selectedCards.slice();
+    resetCustomCardBag();
+    customLevels = buildCustomLevels(customSessionSelected, progress.customMaxPairs);
+    gameMode = "custom";
+    progress.lastMode = "custom";
+    saveProgress();
+    loadLevel(levelIdx);
+    return true;
   }
 
   // --- Exact-Rectangle Zero-Scroll Board Fitter ---
@@ -686,6 +724,16 @@
     currentLevelIndex = Math.max(0, Math.min(index, activeLevels.length - 1));
     const level = activeLevels[currentLevelIndex];
 
+    // In custom mode, draw a fresh rotating random subset of photos every stage & every restart!
+    if (gameMode === "custom" && level.isCustom) {
+      const drawn = drawFromCustomPool(level.pairCount);
+      level.items = drawn.map((card, i) => ({
+        image: card.image,
+        label: card.label || `รูปที่ ${i + 1}`,
+        showCaption: Boolean(card.label && card.label.trim()),
+      }));
+    }
+
     flippedCards = [];
     matchedPairs = 0;
     moves = 0;
@@ -743,7 +791,11 @@
 
     updateHud();
     if (gameMode === "custom") {
-      setStatus(`📸 โหมดรูปเอง ด่าน ${level.id}/${activeLevels.length} — จับคู่ให้ครบ ${level.items.length} คู่กันเถอะ!`);
+      const poolNote =
+        customSessionSelected.length > level.items.length
+          ? ` (สุ่มจาก ${customSessionSelected.length} รูป)`
+          : "";
+      setStatus(`📸 โหมดรูปเอง ด่าน ${level.id}/${activeLevels.length} — จับคู่ให้ครบ ${level.items.length} คู่${poolNote}`);
     } else {
       setStatus(`ด่าน ${level.id}: ${level.name} — มาจับคู่ให้ครบ ${level.items.length} คู่กันเถอะ 💕`);
     }
@@ -962,6 +1014,8 @@
 
       tile.addEventListener("click", () => {
         gameMode = "normal";
+        progress.lastMode = "normal";
+        saveProgress();
         loadLevel(idx);
       });
 
@@ -1027,14 +1081,23 @@
 
     const count = selected.length;
     elCustomSelectedCount.textContent = `เลือกแล้ว ${count} รูป (จากทั้งหมด ${customCards.length} รูป)`;
+    btnExportCustom.disabled = customCards.length === 0;
+
+    // Sync max-pairs pill highlight
+    elCustomMaxPills.querySelectorAll(".size-pill").forEach((pill) => {
+      const val = parseInt(pill.dataset.maxPairs, 10);
+      pill.classList.toggle("active", val === progress.customMaxPairs);
+    });
 
     if (count < 2) {
       elCustomStagePreview.textContent = "เลือกรูปอย่างน้อย 2 รูปเพื่อเริ่มเล่น";
       btnStartCustom.disabled = true;
     } else {
-      const stages = buildCustomStagePairCounts(count);
+      const stages = buildCustomStagePairCounts(count, progress.customMaxPairs);
       const cardCountsStr = stages.map((p) => `${p * 2} ใบ`).join(" ➜ ");
-      elCustomStagePreview.textContent = `ไต่ระดับ ${stages.length} ด่าน: ${cardCountsStr}`;
+      const maxUsed = stages[stages.length - 1];
+      const rotateNote = count > maxUsed ? ` • สุ่มสลับจากทั้ง ${count} รูป` : "";
+      elCustomStagePreview.textContent = `ไต่ระดับ ${stages.length} ด่าน: ${cardCountsStr}${rotateNote}`;
       btnStartCustom.disabled = false;
     }
 
@@ -1394,16 +1457,86 @@
 
   btnBackNormal.addEventListener("click", () => {
     gameMode = "normal";
+    progress.lastMode = "normal";
+    saveProgress();
     loadLevel(0);
   });
 
   btnStartCustom.addEventListener("click", () => {
     const selected = customCards.filter((c) => c.selected);
-    if (selected.length < 2) return;
-    customSessionSelected = selected.slice();
-    customLevels = buildCustomLevels(customSessionSelected);
-    gameMode = "custom";
-    loadLevel(0);
+    startCustomSession(selected, 0);
+  });
+
+  elCustomMaxPills.addEventListener("click", (e) => {
+    const pill = e.target.closest(".size-pill");
+    if (!pill) return;
+    const val = parseInt(pill.dataset.maxPairs, 10);
+    if ([5, 6, 8, 10].includes(val)) {
+      progress.customMaxPairs = val;
+      saveProgress();
+      renderCustomModal();
+    }
+  });
+
+  btnExportCustom.addEventListener("click", () => {
+    if (customCards.length === 0) return;
+    const payload = {
+      app: "sweet-memory-match",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      cards: customCards,
+    };
+    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "sweet-memory-cards-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus(`💾 สำรองการ์ดรูปเอง ${customCards.length} รูปเรียบร้อยแล้ว!`, "success");
+  });
+
+  elCustomImportInput.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.cards) ? parsed.cards : [];
+      const existingIds = new Set(customCards.map((c) => c.id));
+      let added = 0;
+
+      for (const raw of list) {
+        if (!raw || typeof raw.image !== "string" || !raw.image.startsWith("data:image/")) continue;
+        const cardId =
+          typeof raw.id === "string" && !existingIds.has(raw.id)
+            ? raw.id
+            : `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        existingIds.add(cardId);
+        const card = {
+          id: cardId,
+          label: typeof raw.label === "string" ? raw.label.slice(0, 16) : "",
+          image: raw.image,
+          selected: typeof raw.selected === "boolean" ? raw.selected : true,
+          createdAt: typeof raw.createdAt === "number" ? raw.createdAt : Date.now() + added,
+        };
+        customCards.push(card);
+        await saveCustomCardToDB(card);
+        added += 1;
+      }
+
+      renderCustomModal();
+      if (added > 0) {
+        setStatus(`📥 นำเข้าการ์ดรูปเองเพิ่ม ${added} รูปเรียบร้อยแล้ว!`, "success");
+      } else {
+        setStatus("ไม่พบข้อมูลการ์ดรูปภาพในไฟล์ที่เลือก", "mismatch");
+      }
+    } catch {
+      setStatus("ไม่สามารถอ่านไฟล์สำรองได้ กรุณาเลือกไฟล์ .json ที่สำรองจากเกมนี้", "mismatch");
+    }
   });
 
   // Photo Cropper Listeners
@@ -1473,7 +1606,7 @@
     const activeLevels = getActiveLevels();
     const isLast = currentLevelIndex === activeLevels.length - 1;
     if (gameMode === "custom" && isLast) {
-      customLevels = buildCustomLevels(customSessionSelected);
+      customLevels = buildCustomLevels(customSessionSelected, progress.customMaxPairs);
       loadLevel(0);
     } else {
       const nextIdx = (currentLevelIndex + 1) % activeLevels.length;
@@ -1522,12 +1655,21 @@
     },
     { once: true, passive: true }
   );
+  if (navigator.storage && typeof navigator.storage.persist === "function") {
+    navigator.storage.persist().catch(() => {});
+  }
   soundEnabled = progress.soundEnabled;
   updateSoundButton();
   resizeConfettiCanvas();
-  loadLevel(0);
 
   loadCustomCardsFromDB().then((cards) => {
     customCards = cards;
+    const selected = customCards.filter((c) => c.selected);
+    if (progress.lastMode === "custom" && selected.length >= 2) {
+      startCustomSession(selected, 0);
+    } else {
+      gameMode = "normal";
+      loadLevel(0);
+    }
   });
 })();

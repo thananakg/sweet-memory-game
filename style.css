@@ -837,6 +837,7 @@ body {
 .custom-select-actions {
   display: flex;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .btn-chip {
@@ -849,12 +850,48 @@ body {
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-chip-label {
+  display: inline-flex;
+  align-items: center;
 }
 
 .btn-chip:hover {
   background: #fce7f3;
   border-color: #f472b6;
+}
+
+.custom-size-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: #fff5f8;
+  border: 1px solid #fce7f3;
+}
+
+.custom-size-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.custom-max-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.size-pill.active {
+  background: linear-gradient(135deg, #f472b6, #c084fc);
+  border-color: transparent;
+  color: #ffffff;
 }
 
 .custom-empty {

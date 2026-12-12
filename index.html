@@ -179,6 +179,9 @@
         <div class="custom-select-actions">
           <button id="btn-select-all-custom" class="btn-chip" type="button">เลือกทั้งหมด</button>
           <button id="btn-clear-select-custom" class="btn-chip" type="button">ไม่เลือก</button>
+          <button id="btn-export-custom" class="btn-chip" type="button" title="บันทึกคลังรูปเป็นไฟล์สำรอง">💾 สำรอง</button>
+          <label class="btn-chip btn-chip-label" for="custom-import-input" title="นำเข้าไฟล์สำรองคลังรูป">📥 นำเข้า</label>
+          <input id="custom-import-input" type="file" accept="application/json,.json" hidden />
         </div>
       </div>
 
@@ -189,6 +192,16 @@
       </div>
 
       <div id="custom-cards-grid" class="custom-cards-grid hidden"></div>
+
+      <div class="custom-size-row" aria-label="จำนวนการ์ดสูงสุดต่อด่าน">
+        <span class="custom-size-label">สูงสุดต่อด่าน:</span>
+        <div id="custom-max-pills" class="custom-max-pills">
+          <button class="btn-chip size-pill" type="button" data-max-pairs="5">10 ใบ</button>
+          <button class="btn-chip size-pill" type="button" data-max-pairs="6">12 ใบ</button>
+          <button class="btn-chip size-pill" type="button" data-max-pairs="8">16 ใบ</button>
+          <button class="btn-chip size-pill active" type="button" data-max-pairs="10">20 ใบ</button>
+        </div>
+      </div>
 
       <div class="custom-start-bar">
         <div class="custom-plan-info">
