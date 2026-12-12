@@ -209,6 +209,7 @@
   const elStatusMessage = document.getElementById("status-message");
   const elFooterNote = elStatusMessage.parentElement;
 
+  const btnPrevLevel = document.getElementById("btn-prev-level");
   const btnCustom = document.getElementById("btn-custom");
   const btnPeek = document.getElementById("btn-peek");
   const elPeekCount = document.getElementById("peek-count");
@@ -231,6 +232,11 @@
 
   // Levels Modal Elements
   const levelsModal = document.getElementById("levels-modal");
+  const elLevelsTitle = document.getElementById("levels-title");
+  const elLevelsSubtitle = document.getElementById("levels-subtitle");
+  const elLevelsModeTabs = document.getElementById("levels-mode-tabs");
+  const tabCustomLevels = document.getElementById("tab-custom-levels");
+  const tabNormalLevels = document.getElementById("tab-normal-levels");
   const elLevelsGrid = document.getElementById("levels-grid");
   const elTotalStarsLabel = document.getElementById("total-stars-label");
   const btnCloseLevels = document.getElementById("btn-close-levels");
@@ -275,6 +281,7 @@
 
   // Game State
   let gameMode = "normal"; // "normal" | "custom"
+  let levelsModalView = "normal"; // "normal" | "custom"
   let customCards = [];
   let customLevels = [];
   let customSessionSelected = [];
@@ -707,6 +714,7 @@
     const totalPairs = level.items.length;
 
     btnCustom.classList.toggle("active-mode", gameMode === "custom");
+    btnPrevLevel.classList.toggle("hidden", !(gameMode === "custom" && currentLevelIndex > 0));
 
     if (gameMode === "custom") {
       elLevelSubtitle.textContent = `โหมดรูปเอง • ด่าน ${level.id}/${activeLevels.length} (${totalPairs} คู่)`;
@@ -994,52 +1002,117 @@
     winModal.classList.remove("hidden");
   }
 
-  // --- Level Selector Modal (Normal 12 Levels) ---
-  function renderLevelsModal() {
+  // --- Level Selector Modal (Supports both Custom Stages & Normal 12 Levels) ---
+  function renderLevelsModal(viewMode) {
+    const hasCustomSession = customLevels.length > 0 && customSessionSelected.length >= 2;
+    if (viewMode) {
+      levelsModalView = viewMode;
+    } else {
+      levelsModalView = gameMode === "custom" && hasCustomSession ? "custom" : "normal";
+    }
+    if (levelsModalView === "custom" && !hasCustomSession) {
+      levelsModalView = "normal";
+    }
+
+    elLevelsModeTabs.classList.toggle("hidden", !hasCustomSession);
+    tabCustomLevels.classList.toggle("active", levelsModalView === "custom");
+    tabNormalLevels.classList.toggle("active", levelsModalView === "normal");
+
     elLevelsGrid.innerHTML = "";
-    let totalStars = 0;
 
-    LEVELS.forEach((level, idx) => {
-      const rec = progress.records[level.id];
-      const earnedStars = rec ? rec.stars : 0;
-      totalStars += earnedStars;
+    if (levelsModalView === "custom") {
+      elLevelsTitle.textContent = "เลือกด่านรูปเอง 📸";
+      elLevelsSubtitle.textContent = `ย้อนกลับหรือข้ามไปเล่นด่านไหนก็ได้ (สุ่มจาก ${customSessionSelected.length} รูปที่เลือกไว้)`;
 
-      const tile = document.createElement("button");
-      tile.type = "button";
-      tile.className = "level-tile";
-      if (gameMode === "normal" && idx === currentLevelIndex) {
-        tile.classList.add("current");
-      }
+      customLevels.forEach((level, idx) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "level-tile";
+        if (gameMode === "custom" && idx === currentLevelIndex) {
+          tile.classList.add("current");
+        }
 
-      const starsHtml = "★".repeat(earnedStars) + "☆".repeat(3 - earnedStars);
-      const bestText = rec
-        ? `สถิติดีสุด: ${rec.bestMoves} ครั้ง • ${formatTime(rec.bestTime)}`
-        : "ยังไม่เคยเล่นด่านนี้";
+        const statusBadge =
+          gameMode === "custom" && idx === currentLevelIndex
+            ? "กำลังเล่น"
+            : idx < currentLevelIndex && gameMode === "custom"
+            ? "ย้อนกลับได้"
+            : "กดเพื่อเล่น";
 
-      tile.innerHTML = `
-        <div class="level-tile-top">
-          <span class="level-tile-name">${level.backIcon} ด่าน ${level.id}: ${level.name}</span>
-          <span class="level-tile-stars" aria-label="${earnedStars} จาก 3 ดาว">${starsHtml}</span>
-        </div>
-        <div class="level-tile-meta">
-          <span>${level.items.length * 2} ใบ (${level.items.length} คู่) • ${level.difficulty}</span>
-        </div>
-        <div class="level-tile-meta">
-          <span>${bestText}</span>
-        </div>
-      `;
+        tile.innerHTML = `
+          <div class="level-tile-top">
+            <span class="level-tile-name">${level.backIcon} ด่านรูปเอง ${level.id}</span>
+            <span class="level-tile-stars">${level.pairCount * 2} ใบ</span>
+          </div>
+          <div class="level-tile-meta">
+            <span>${level.pairCount} คู่ (${level.pairCount * 2} ใบ) • สุ่มรูปใหม่ทุกครั้ง</span>
+          </div>
+          <div class="level-tile-meta">
+            <span>${statusBadge}</span>
+          </div>
+        `;
 
-      tile.addEventListener("click", () => {
-        gameMode = "normal";
-        progress.lastMode = "normal";
-        saveProgress();
-        loadLevel(idx);
+        tile.addEventListener("click", () => {
+          gameMode = "custom";
+          progress.lastMode = "custom";
+          saveProgress();
+          loadLevel(idx);
+        });
+
+        elLevelsGrid.appendChild(tile);
       });
 
-      elLevelsGrid.appendChild(tile);
-    });
+      elTotalStarsLabel.textContent = `📸 ทั้งหมด ${customLevels.length} ด่าน (จาก ${customSessionSelected.length} รูป)`;
+      btnResetProgress.classList.add("hidden");
+    } else {
+      elLevelsTitle.textContent = "เลือกด่านแสนสนุก 🌸";
+      elLevelsSubtitle.textContent = "ค่อยๆ ไต่ระดับไปทีละนิด เล่นสนุกได้ทุกด่านเลย";
+      let totalStars = 0;
 
-    elTotalStarsLabel.textContent = `⭐ ${totalStars} / ${LEVELS.length * 3} ดาว`;
+      LEVELS.forEach((level, idx) => {
+        const rec = progress.records[level.id];
+        const earnedStars = rec ? rec.stars : 0;
+        totalStars += earnedStars;
+
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "level-tile";
+        if (gameMode === "normal" && idx === currentLevelIndex) {
+          tile.classList.add("current");
+        }
+
+        const starsHtml = "★".repeat(earnedStars) + "☆".repeat(3 - earnedStars);
+        const bestText = rec
+          ? `สถิติดีสุด: ${rec.bestMoves} ครั้ง • ${formatTime(rec.bestTime)}`
+          : "ยังไม่เคยเล่นด่านนี้";
+
+        tile.innerHTML = `
+          <div class="level-tile-top">
+            <span class="level-tile-name">${level.backIcon} ด่าน ${level.id}: ${level.name}</span>
+            <span class="level-tile-stars" aria-label="${earnedStars} จาก 3 ดาว">${starsHtml}</span>
+          </div>
+          <div class="level-tile-meta">
+            <span>${level.items.length * 2} ใบ (${level.items.length} คู่) • ${level.difficulty}</span>
+          </div>
+          <div class="level-tile-meta">
+            <span>${bestText}</span>
+          </div>
+        `;
+
+        tile.addEventListener("click", () => {
+          gameMode = "normal";
+          progress.lastMode = "normal";
+          saveProgress();
+          loadLevel(idx);
+        });
+
+        elLevelsGrid.appendChild(tile);
+      });
+
+      elTotalStarsLabel.textContent = `⭐ ${totalStars} / ${LEVELS.length * 3} ดาว`;
+      btnResetProgress.classList.remove("hidden");
+    }
+
     levelsModal.classList.remove("hidden");
   }
 
@@ -1408,6 +1481,12 @@
   }
 
   // --- Event Listeners ---
+  btnPrevLevel.addEventListener("click", () => {
+    if (currentLevelIndex > 0) {
+      loadLevel(currentLevelIndex - 1);
+    }
+  });
+
   btnPeek.addEventListener("click", handlePeek);
 
   btnRestart.addEventListener("click", () => {
@@ -1416,6 +1495,14 @@
 
   btnLevels.addEventListener("click", () => {
     renderLevelsModal();
+  });
+
+  tabCustomLevels.addEventListener("click", () => {
+    renderLevelsModal("custom");
+  });
+
+  tabNormalLevels.addEventListener("click", () => {
+    renderLevelsModal("normal");
   });
 
   btnCloseLevels.addEventListener("click", () => {

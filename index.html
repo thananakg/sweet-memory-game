@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
@@ -41,6 +41,10 @@
       </div>
 
       <div class="top-actions">
+        <button id="btn-prev-level" class="icon-btn btn-prev hidden" type="button" title="ย้อนกลับด่านก่อนหน้า">
+          <span aria-hidden="true">⬅️</span>
+          <span>ด่านก่อน</span>
+        </button>
         <button id="btn-custom" class="icon-btn btn-custom" type="button" title="สร้างและเล่นการ์ดรูปเอง">
           <span aria-hidden="true">📸</span>
           <span>รูปเอง</span>
@@ -146,9 +150,14 @@
       <div class="modal-header">
         <div>
           <h2 id="levels-title" class="modal-title">เลือกด่านแสนสนุก 🌸</h2>
-          <p class="modal-subtitle">ค่อยๆ ไต่ระดับไปทีละนิด เล่นสนุกได้ทุกด่านเลย</p>
+          <p id="levels-subtitle" class="modal-subtitle">ค่อยๆ ไต่ระดับไปทีละนิด เล่นสนุกได้ทุกด่านเลย</p>
         </div>
         <button id="btn-close-levels" class="close-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div id="levels-mode-tabs" class="levels-mode-tabs hidden">
+        <button id="tab-custom-levels" class="btn-chip size-pill active" type="button">📸 ด่านรูปเอง</button>
+        <button id="tab-normal-levels" class="btn-chip size-pill" type="button">🌸 ด่านปกติ (12 ด่าน)</button>
       </div>
 
       <div id="levels-grid" class="levels-grid"></div>
@@ -256,6 +265,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=4" defer></script>
+  <script src="game.js?v=5" defer></script>
 </body>
 </html>

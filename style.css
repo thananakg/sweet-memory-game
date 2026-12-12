@@ -183,6 +183,16 @@ body {
   cursor: not-allowed;
 }
 
+.icon-btn.hidden {
+  display: none;
+}
+
+.btn-prev {
+  background: linear-gradient(135deg, #fff1f2, #fce7f3);
+  border-color: rgba(244, 114, 182, 0.45);
+  color: #be185d;
+}
+
 .btn-custom {
   background: linear-gradient(135deg, #fdf2f8, #f3e8ff);
   border-color: rgba(192, 132, 252, 0.5);
@@ -707,6 +717,16 @@ body {
 }
 
 /* Levels Grid */
+.levels-mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.levels-mode-tabs.hidden {
+  display: none;
+}
+
 .levels-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -798,6 +818,10 @@ body {
 
 .btn-link:hover {
   color: #be185d;
+}
+
+.btn-link.hidden {
+  display: none;
 }
 
 .btn:disabled {
