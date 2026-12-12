@@ -604,23 +604,55 @@
     return true;
   }
 
-  // --- Balanced Zero-Scroll Board Fitter (Never creates skinny 11x2 or 2x11 strips!) ---
+  // --- Balanced Zero-Scroll Board Fitter (With centered 3-2-3-2 for 10 cards on portrait!) ---
+  function makeUniformRows(cols, totalCards) {
+    const rows = [];
+    let rem = totalCards;
+    while (rem > 0) {
+      const take = Math.min(cols, rem);
+      rows.push(take);
+      rem -= take;
+    }
+    return rows;
+  }
+
   function getGridCandidates(totalCards) {
+    // Hand-tuned charming symmetric patterns for special counts
+    if (totalCards === 10) {
+      return [
+        { cols: 5, rows: 2, rowPattern: [5, 5], empty: 0 },
+        { cols: 3, rows: 4, rowPattern: [3, 2, 3, 2], empty: 0 },
+      ];
+    }
+    if (totalCards === 14) {
+      return [
+        { cols: 5, rows: 3, rowPattern: [5, 4, 5], empty: 1 },
+        { cols: 4, rows: 4, rowPattern: [4, 3, 4, 3], empty: 1 },
+        { cols: 3, rows: 5, rowPattern: [3, 3, 2, 3, 3], empty: 1 },
+      ];
+    }
+    if (totalCards === 22) {
+      return [
+        { cols: 6, rows: 4, rowPattern: [6, 5, 6, 5], empty: 2 },
+        { cols: 5, rows: 5, rowPattern: [4, 5, 4, 5, 4], empty: 2 },
+        { cols: 4, rows: 6, rowPattern: [4, 4, 3, 4, 4, 3], empty: 2 },
+      ];
+    }
+
     const exactBalanced = [];
     for (let cols = 2; cols <= totalCards; cols++) {
       if (totalCards % cols === 0) {
         const rows = totalCards / cols;
         if (rows >= 2) {
           const ratio = Math.max(cols, rows) / Math.min(cols, rows);
-          if (ratio <= 2.55) {
-            exactBalanced.push({ cols, rows, empty: 0 });
+          if (ratio <= 2.2) {
+            exactBalanced.push({ cols, rows, rowPattern: makeUniformRows(cols, totalCards), empty: 0 });
           }
         }
       }
     }
     if (exactBalanced.length > 0) return exactBalanced;
 
-    // For 2*prime counts (like 14, 22, 26), build balanced near-rectangles with a centered last row
     const nearBalanced = [];
     for (let cols = 3; cols <= Math.min(totalCards, 7); cols++) {
       const rows = Math.ceil(totalCards / cols);
@@ -628,16 +660,42 @@
       const ratio = Math.max(cols, rows) / Math.min(cols, rows);
       const lastRowCount = totalCards % cols || cols;
       const empty = cols * rows - totalCards;
-      // Avoid ugly skinny strips and lonely 1-card last rows
       if (ratio <= 2.15 && lastRowCount >= 2) {
-        nearBalanced.push({ cols, rows, empty });
+        nearBalanced.push({ cols, rows, rowPattern: makeUniformRows(cols, totalCards), empty });
       }
     }
     if (nearBalanced.length > 0) return nearBalanced;
 
     const sqCols = Math.ceil(Math.sqrt(totalCards));
     const sqRows = Math.ceil(totalCards / sqCols);
-    return [{ cols: sqCols, rows: sqRows, empty: sqCols * sqRows - totalCards }];
+    return [{ cols: sqCols, rows: sqRows, rowPattern: makeUniformRows(sqCols, totalCards), empty: sqCols * sqRows - totalCards }];
+  }
+
+  function arrangeBoardRows(rowPattern) {
+    const key = rowPattern.join(",");
+    if (elBoard.dataset.rowPattern === key && elBoard.querySelectorAll(".board-row").length === rowPattern.length) {
+      return;
+    }
+    const cards = Array.from(elBoard.querySelectorAll(".card"));
+    if (cards.length === 0) return;
+
+    const frag = document.createDocumentFragment();
+    let cursor = 0;
+    for (const count of rowPattern) {
+      const rowEl = document.createElement("div");
+      rowEl.className = "board-row";
+      for (let i = 0; i < count && cursor < cards.length; i++, cursor++) {
+        rowEl.appendChild(cards[cursor]);
+      }
+      frag.appendChild(rowEl);
+    }
+    while (cursor < cards.length) {
+      const lastRow = frag.lastElementChild || document.createElement("div");
+      lastRow.appendChild(cards[cursor++]);
+    }
+    elBoard.innerHTML = "";
+    elBoard.appendChild(frag);
+    elBoard.dataset.rowPattern = key;
   }
 
   function applyBoardGridLayout(level) {
@@ -666,13 +724,14 @@
       const score = area - cand.empty * 140 + (cand.cols >= cand.rows ? 10 : 0);
 
       if (!best || score > best.score) {
-        best = { cols: cand.cols, rows: cand.rows, cardW, cardH, score };
+        best = { cols: cand.cols, rows: cand.rows, rowPattern: cand.rowPattern, cardW, cardH, score };
       }
     }
 
-    const boardWidth = best.cols * best.cardW + (best.cols - 1) * gap;
+    arrangeBoardRows(best.rowPattern);
+
     elBoard.style.gap = `${gap}px`;
-    elBoard.style.width = `${boardWidth}px`;
+    elBoard.style.width = "100%";
     elBoard.style.maxWidth = "100%";
 
     const emojiPx = Math.round(Math.max(20, Math.min(best.cardH * 0.44, 68)));
@@ -680,6 +739,7 @@
     const backPx = Math.round(Math.max(20, Math.min(best.cardH * 0.36, 54)));
     const radiusPx = Math.round(Math.max(10, Math.min(best.cardW * 0.15, 22)));
 
+    elBoard.style.setProperty("--card-gap", `${gap}px`);
     elBoard.style.setProperty("--card-w", `${best.cardW}px`);
     elBoard.style.setProperty("--card-h", `${best.cardH}px`);
     elBoard.style.setProperty("--emoji-size", `${emojiPx}px`);
@@ -776,10 +836,7 @@
     );
 
     elBoard.innerHTML = "";
-    applyBoardGridLayout(level);
-    window.requestAnimationFrame(() => {
-      applyBoardGridLayout(getActiveLevels()[currentLevelIndex]);
-    });
+    delete elBoard.dataset.rowPattern;
 
     deckData.forEach((cardData, cardIdx) => {
       const btn = document.createElement("button");
@@ -810,6 +867,11 @@
 
       btn.addEventListener("click", () => handleCardClick(btn));
       elBoard.appendChild(btn);
+    });
+
+    applyBoardGridLayout(level);
+    window.requestAnimationFrame(() => {
+      applyBoardGridLayout(getActiveLevels()[currentLevelIndex]);
     });
 
     updateHud();
