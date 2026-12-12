@@ -322,7 +322,8 @@ body {
 }
 
 .game-board {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--card-gap);
   justify-content: center;
   align-content: center;
@@ -332,8 +333,9 @@ body {
 /* Card & 3D Flip */
 .card {
   position: relative;
-  width: 100%;
-  height: 100%;
+  width: var(--card-w, 100px);
+  height: var(--card-h, 108px);
+  flex: 0 0 auto;
   -webkit-perspective: 950px;
   perspective: 950px;
   background: transparent;
@@ -2146,31 +2148,46 @@ body {
     return true;
   }
 
-  // --- Exact-Rectangle Zero-Scroll Board Fitter ---
-  function getExactGridCandidates(totalCards) {
-    const balanced = [];
-    const fallback = [];
+  // --- Balanced Zero-Scroll Board Fitter (Never creates skinny 11x2 or 2x11 strips!) ---
+  function getGridCandidates(totalCards) {
+    const exactBalanced = [];
     for (let cols = 2; cols <= totalCards; cols++) {
       if (totalCards % cols === 0) {
         const rows = totalCards / cols;
         if (rows >= 2) {
           const ratio = Math.max(cols, rows) / Math.min(cols, rows);
-          fallback.push({ cols, rows });
           if (ratio <= 2.55) {
-            balanced.push({ cols, rows });
+            exactBalanced.push({ cols, rows, empty: 0 });
           }
         }
       }
     }
-    if (balanced.length > 0) return balanced;
-    if (fallback.length > 0) return fallback;
-    return [{ cols: totalCards, rows: 1 }];
+    if (exactBalanced.length > 0) return exactBalanced;
+
+    // For 2*prime counts (like 14, 22, 26), build balanced near-rectangles with a centered last row
+    const nearBalanced = [];
+    for (let cols = 3; cols <= Math.min(totalCards, 7); cols++) {
+      const rows = Math.ceil(totalCards / cols);
+      if (rows < 2) continue;
+      const ratio = Math.max(cols, rows) / Math.min(cols, rows);
+      const lastRowCount = totalCards % cols || cols;
+      const empty = cols * rows - totalCards;
+      // Avoid ugly skinny strips and lonely 1-card last rows
+      if (ratio <= 2.15 && lastRowCount >= 2) {
+        nearBalanced.push({ cols, rows, empty });
+      }
+    }
+    if (nearBalanced.length > 0) return nearBalanced;
+
+    const sqCols = Math.ceil(Math.sqrt(totalCards));
+    const sqRows = Math.ceil(totalCards / sqCols);
+    return [{ cols: sqCols, rows: sqRows, empty: sqCols * sqRows - totalCards }];
   }
 
   function applyBoardGridLayout(level) {
     if (!level) return;
     const totalCards = level.items.length * 2;
-    const candidates = getExactGridCandidates(totalCards);
+    const candidates = getGridCandidates(totalCards);
 
     const wrapperStyle = window.getComputedStyle(elBoardWrapper);
     const padX = (parseFloat(wrapperStyle.paddingLeft) || 0) + (parseFloat(wrapperStyle.paddingRight) || 0);
@@ -2190,23 +2207,25 @@ body {
       const cardW = Math.max(36, Math.floor(Math.min(maxWByWidth, maxHByHeight * cardAspect, maxCardWCap)));
       const cardH = Math.max(40, Math.floor(Math.min(cardW / cardAspect, maxHByHeight, maxCardHCap)));
       const area = cardW * cardH;
-      const score = area + (cand.cols >= cand.rows ? 10 : 0);
+      const score = area - cand.empty * 140 + (cand.cols >= cand.rows ? 10 : 0);
 
       if (!best || score > best.score) {
         best = { cols: cand.cols, rows: cand.rows, cardW, cardH, score };
       }
     }
 
+    const boardWidth = best.cols * best.cardW + (best.cols - 1) * gap;
     elBoard.style.gap = `${gap}px`;
-    elBoard.style.gridTemplateColumns = `repeat(${best.cols}, ${best.cardW}px)`;
-    elBoard.style.gridTemplateRows = `repeat(${best.rows}, ${best.cardH}px)`;
-    elBoard.style.maxWidth = "none";
+    elBoard.style.width = `${boardWidth}px`;
+    elBoard.style.maxWidth = "100%";
 
     const emojiPx = Math.round(Math.max(20, Math.min(best.cardH * 0.44, 68)));
     const labelPx = Math.round(Math.max(10, Math.min(best.cardH * 0.12, 16)));
     const backPx = Math.round(Math.max(20, Math.min(best.cardH * 0.36, 54)));
     const radiusPx = Math.round(Math.max(10, Math.min(best.cardW * 0.15, 22)));
 
+    elBoard.style.setProperty("--card-w", `${best.cardW}px`);
+    elBoard.style.setProperty("--card-h", `${best.cardH}px`);
     elBoard.style.setProperty("--emoji-size", `${emojiPx}px`);
     elBoard.style.setProperty("--label-size", `${labelPx}px`);
     elBoard.style.setProperty("--back-icon-size", `${backPx}px`);
