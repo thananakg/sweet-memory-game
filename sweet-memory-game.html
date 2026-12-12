@@ -976,12 +976,15 @@ body {
 }
 
 .custom-cards-grid {
+  flex: 1 1 0;
+  min-height: 150px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: 10px;
   overflow-y: auto;
-  max-height: 44dvh;
-  padding: 4px 4px 8px 2px;
+  padding: 4px 4px 10px 2px;
   margin-bottom: 10px;
   -webkit-overflow-scrolling: touch;
 }
@@ -992,11 +995,12 @@ body {
 
 .custom-card-item {
   position: relative;
+  width: 100%;
+  height: 0;
+  padding-top: 108%;
   border-radius: 16px;
   border: 2.5px solid #fbcfe8;
   background: #ffffff;
-  padding: 4px;
-  aspect-ratio: 0.92 / 1;
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   overflow: hidden;
@@ -1008,8 +1012,10 @@ body {
 }
 
 .custom-card-item img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
   object-fit: cover;
   border-radius: 11px;
   display: block;
@@ -1104,6 +1110,13 @@ body {
   display: flex;
   gap: 8px;
   align-items: center;
+  width: 100%;
+}
+
+.custom-start-actions .btn {
+  white-space: nowrap;
+  padding: 12px 14px;
+  font-size: 0.92rem;
 }
 
 .custom-start-actions .hidden {
@@ -1502,9 +1515,6 @@ body {
         <div class="custom-select-actions">
           <button id="btn-select-all-custom" class="btn-chip" type="button">เลือกทั้งหมด</button>
           <button id="btn-clear-select-custom" class="btn-chip" type="button">ไม่เลือก</button>
-          <button id="btn-export-custom" class="btn-chip" type="button" title="บันทึกคลังรูปเป็นไฟล์สำรอง">💾 สำรอง</button>
-          <label class="btn-chip btn-chip-label" for="custom-import-input" title="นำเข้าไฟล์สำรองคลังรูป">📥 นำเข้า</label>
-          <input id="custom-import-input" type="file" accept="application/json,.json" hidden />
         </div>
       </div>
 
@@ -1533,7 +1543,7 @@ body {
         </div>
         <div class="custom-start-actions">
           <button id="btn-back-normal" class="btn btn-secondary hidden" type="button">กลับโหมดปกติ</button>
-          <button id="btn-start-custom" class="btn btn-primary" type="button" disabled>🎀 เริ่มเล่นโหมดรูปเอง</button>
+          <button id="btn-start-custom" class="btn btn-primary" type="button" disabled>🎀 เริ่มเล่นรูปเอง</button>
         </div>
       </div>
     </div>
@@ -1830,8 +1840,6 @@ body {
   const elCustomFileInput = document.getElementById("custom-file-input");
   const btnSelectAllCustom = document.getElementById("btn-select-all-custom");
   const btnClearSelectCustom = document.getElementById("btn-clear-select-custom");
-  const btnExportCustom = document.getElementById("btn-export-custom");
-  const elCustomImportInput = document.getElementById("custom-import-input");
   const elCustomEmpty = document.getElementById("custom-empty");
   const elCustomCardsGrid = document.getElementById("custom-cards-grid");
   const elCustomMaxPills = document.getElementById("custom-max-pills");
@@ -2753,7 +2761,6 @@ body {
 
     const count = selected.length;
     elCustomSelectedCount.textContent = `เลือกแล้ว ${count} รูป (จากทั้งหมด ${customCards.length} รูป)`;
-    btnExportCustom.disabled = customCards.length === 0;
 
     // Sync max-pairs pill highlight
     elCustomMaxPills.querySelectorAll(".size-pill").forEach((pill) => {
@@ -3161,67 +3168,6 @@ body {
       progress.customMaxPairs = val;
       saveProgress();
       renderCustomModal();
-    }
-  });
-
-  btnExportCustom.addEventListener("click", () => {
-    if (customCards.length === 0) return;
-    const payload = {
-      app: "sweet-memory-match",
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      cards: customCards,
-    };
-    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "sweet-memory-cards-backup.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus(`💾 สำรองการ์ดรูปเอง ${customCards.length} รูปเรียบร้อยแล้ว!`, "success");
-  });
-
-  elCustomImportInput.addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.cards) ? parsed.cards : [];
-      const existingIds = new Set(customCards.map((c) => c.id));
-      let added = 0;
-
-      for (const raw of list) {
-        if (!raw || typeof raw.image !== "string" || !raw.image.startsWith("data:image/")) continue;
-        const cardId =
-          typeof raw.id === "string" && !existingIds.has(raw.id)
-            ? raw.id
-            : `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        existingIds.add(cardId);
-        const card = {
-          id: cardId,
-          label: typeof raw.label === "string" ? raw.label.slice(0, 16) : "",
-          image: raw.image,
-          selected: typeof raw.selected === "boolean" ? raw.selected : true,
-          createdAt: typeof raw.createdAt === "number" ? raw.createdAt : Date.now() + added,
-        };
-        customCards.push(card);
-        await saveCustomCardToDB(card);
-        added += 1;
-      }
-
-      renderCustomModal();
-      if (added > 0) {
-        setStatus(`📥 นำเข้าการ์ดรูปเองเพิ่ม ${added} รูปเรียบร้อยแล้ว!`, "success");
-      } else {
-        setStatus("ไม่พบข้อมูลการ์ดรูปภาพในไฟล์ที่เลือก", "mismatch");
-      }
-    } catch {
-      setStatus("ไม่สามารถอ่านไฟล์สำรองได้ กรุณาเลือกไฟล์ .json ที่สำรองจากเกมนี้", "mismatch");
     }
   });
 

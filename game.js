@@ -248,8 +248,6 @@
   const elCustomFileInput = document.getElementById("custom-file-input");
   const btnSelectAllCustom = document.getElementById("btn-select-all-custom");
   const btnClearSelectCustom = document.getElementById("btn-clear-select-custom");
-  const btnExportCustom = document.getElementById("btn-export-custom");
-  const elCustomImportInput = document.getElementById("custom-import-input");
   const elCustomEmpty = document.getElementById("custom-empty");
   const elCustomCardsGrid = document.getElementById("custom-cards-grid");
   const elCustomMaxPills = document.getElementById("custom-max-pills");
@@ -1171,7 +1169,6 @@
 
     const count = selected.length;
     elCustomSelectedCount.textContent = `เลือกแล้ว ${count} รูป (จากทั้งหมด ${customCards.length} รูป)`;
-    btnExportCustom.disabled = customCards.length === 0;
 
     // Sync max-pairs pill highlight
     elCustomMaxPills.querySelectorAll(".size-pill").forEach((pill) => {
@@ -1579,67 +1576,6 @@
       progress.customMaxPairs = val;
       saveProgress();
       renderCustomModal();
-    }
-  });
-
-  btnExportCustom.addEventListener("click", () => {
-    if (customCards.length === 0) return;
-    const payload = {
-      app: "sweet-memory-match",
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      cards: customCards,
-    };
-    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "sweet-memory-cards-backup.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus(`💾 สำรองการ์ดรูปเอง ${customCards.length} รูปเรียบร้อยแล้ว!`, "success");
-  });
-
-  elCustomImportInput.addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.cards) ? parsed.cards : [];
-      const existingIds = new Set(customCards.map((c) => c.id));
-      let added = 0;
-
-      for (const raw of list) {
-        if (!raw || typeof raw.image !== "string" || !raw.image.startsWith("data:image/")) continue;
-        const cardId =
-          typeof raw.id === "string" && !existingIds.has(raw.id)
-            ? raw.id
-            : `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        existingIds.add(cardId);
-        const card = {
-          id: cardId,
-          label: typeof raw.label === "string" ? raw.label.slice(0, 16) : "",
-          image: raw.image,
-          selected: typeof raw.selected === "boolean" ? raw.selected : true,
-          createdAt: typeof raw.createdAt === "number" ? raw.createdAt : Date.now() + added,
-        };
-        customCards.push(card);
-        await saveCustomCardToDB(card);
-        added += 1;
-      }
-
-      renderCustomModal();
-      if (added > 0) {
-        setStatus(`📥 นำเข้าการ์ดรูปเองเพิ่ม ${added} รูปเรียบร้อยแล้ว!`, "success");
-      } else {
-        setStatus("ไม่พบข้อมูลการ์ดรูปภาพในไฟล์ที่เลือก", "mismatch");
-      }
-    } catch {
-      setStatus("ไม่สามารถอ่านไฟล์สำรองได้ กรุณาเลือกไฟล์ .json ที่สำรองจากเกมนี้", "mismatch");
     }
   });
 
