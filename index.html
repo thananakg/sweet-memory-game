@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
@@ -175,14 +175,14 @@
       <div class="modal-header">
         <div>
           <h2 id="custom-title" class="modal-title">คลังการ์ดรูปเอง 📸</h2>
-          <p class="modal-subtitle">รูปเก็บไว้ในเครื่องนี้เท่านั้น เลือกรูปแล้วเริ่มเล่นแบบไต่ระดับได้เลย</p>
+          <p class="modal-subtitle">เก็บส่วนตัวในเครื่องนี้ เลือกรูปแล้วเริ่มเล่นได้เลย</p>
         </div>
         <button id="btn-close-custom" class="close-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
 
       <div class="custom-toolbar">
-        <label class="btn btn-secondary btn-upload" for="custom-file-input">
-          ➕ เพิ่มรูปจากอัลบั้ม
+        <label class="btn-chip btn-upload-chip" for="custom-file-input">
+          ➕ เพิ่มรูป
         </label>
         <input id="custom-file-input" type="file" accept="image/*" multiple hidden />
         <div class="custom-select-actions">
@@ -194,18 +194,18 @@
       <div id="custom-empty" class="custom-empty">
         <div class="custom-empty-icon">🖼️</div>
         <p>ยังไม่มีการ์ดรูปเองเลย</p>
-        <span>กดปุ่ม <strong>“➕ เพิ่มรูปจากอัลบั้ม”</strong> เพื่อเลือกรูปครอบครัว สัตว์เลี้ยง หรือของโปรดมาทำเป็นการ์ด (ปรับครอปและขยายได้ทุกรูป!)</span>
+        <span>กดปุ่ม <strong>“➕ เพิ่มรูป”</strong> เพื่อเลือกรูปครอบครัว สัตว์เลี้ยง หรือของโปรดมาทำเป็นการ์ด (ปรับครอปและขยายได้ทุกรูป!)</span>
       </div>
 
       <div id="custom-cards-grid" class="custom-cards-grid hidden"></div>
 
       <div class="custom-size-row" aria-label="จำนวนการ์ดสูงสุดต่อด่าน">
-        <span class="custom-size-label">สูงสุดต่อด่าน:</span>
+        <span class="custom-size-label">สูงสุด (ใบ):</span>
         <div id="custom-max-pills" class="custom-max-pills">
-          <button class="btn-chip size-pill" type="button" data-max-pairs="5">10 ใบ</button>
-          <button class="btn-chip size-pill" type="button" data-max-pairs="6">12 ใบ</button>
-          <button class="btn-chip size-pill" type="button" data-max-pairs="8">16 ใบ</button>
-          <button class="btn-chip size-pill active" type="button" data-max-pairs="10">20 ใบ</button>
+          <button class="btn-chip size-pill" type="button" data-max-pairs="5">10</button>
+          <button class="btn-chip size-pill" type="button" data-max-pairs="6">12</button>
+          <button class="btn-chip size-pill" type="button" data-max-pairs="8">16</button>
+          <button class="btn-chip size-pill active" type="button" data-max-pairs="10">20</button>
         </div>
       </div>
 
@@ -262,6 +262,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=7" defer></script>
+  <script src="game.js?v=8" defer></script>
 </body>
 </html>
